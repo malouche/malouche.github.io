@@ -9,7 +9,7 @@ active: true
 
 eyebrow: "Professor of Statistics · Qatar University"
 heading: "Dhafer Malouche"
-lede: "I work at the intersection of **statistical methodology** and **applied data science** — building graphical and Bayesian models, analyzing biomedical and public-health data, and developing interactive tools that make statistical reasoning reproducible and teachable."
+lede: "Professor of Statistics at Qatar University. I build **Bayesian-network** and **meta-analytic** models for biomedical and public-health data, and I turn them into **R packages** and **interactive apps** that make statistical reasoning reproducible and teachable."
 
 location: "Doha, Qatar"
 
@@ -20,7 +20,7 @@ topics:
   - "Chronic-pain & oncology modeling"
   - "Survey methodology & data quality"
   - "Reproducible data science (R · Python)"
-  - "Interactive dashboards & Shiny apps"
+  - "R packages & interactive apps"
 
 cta_primary:
   label: "View research"
@@ -32,15 +32,15 @@ cta_tertiary:
   label: "ORCID ↗"
   url: "https://orcid.org/0000-0002-0494-7141"
 
-# Counts as of September 2026 (CV / Google Scholar). The apps count is the
-# number of entries tagged `current` under content/Apps (20 on 17 November 2026).
+# Counts as of December 2026 (CV / Google Scholar). The apps count is the
+# number of entries tagged `current` under content/Apps (25 on 12 December 2026).
 stats:
   - number: "25+"
     label: "Years in academia"
   - number: "70+"
     label: "Publications"
-  - number: "20"
-    label: "Interactive dashboards & apps"
+  - number: "25"
+    label: "Dashboards, apps & R packages"
 
 # Highlighted publication CTA. Leave `url` unset so the partial resolves the
 # most recent item under content/publication/ automatically (by date), including
@@ -53,11 +53,11 @@ latest_paper_button:
 # Direct shortcuts to the teaching apps and dashboards — rendered as a button
 # under the stats grid in the hero. Each `url` is the deployed Netlify app
 # itself, so the button takes the visitor straight to the working tool.
-app_buttons_title: "Try the teaching apps & dashboards"
+app_buttons_title: "Try the apps, dashboards & R packages"
 app_buttons:
-  - label: "CellCalc"
-    sublabel: "Bench calculators, worked step by step"
-    url: "https://cellcalc.netlify.app/"
+  - label: "Titrewell"
+    sublabel: "Lab calculators in English and Arabic"
+    url: "https://titrewell.netlify.app/"
   - label: "STAT 481 Revision"
     sublabel: "Multivariate analysis — offline revision"
     url: "https://stat481-revision.netlify.app/"
@@ -100,13 +100,10 @@ app_buttons:
   - label: "MS & PD Networks"
     sublabel: "Directional symptom dependencies"
     url: "https://ms-pd-bayesian-dashboard.netlify.app/"
-  - label: "BlotLab"
-    sublabel: "Western blot guide with calculators"
-    url: "https://blotlab.netlify.app/"
-  - label: "MizanLab"
-    sublabel: "Lab calculators, working shown"
-    url: "https://mizanlab.netlify.app/"
-  - label: "HemoVision Pro"
-    sublabel: "Virtual haemocytometer"
-    url: "https://hemovision-pro.netlify.app/"
+  - label: "fr2027 (R package)"
+    sublabel: "French 2027 election: polls and scenarios"
+    url: "https://malouche.github.io/fr2027/"
+  - label: "edubn (R package)"
+    sublabel: "Bayesian networks for equity in education"
+    url: "https://malouche.github.io/edubn/"
 ---
