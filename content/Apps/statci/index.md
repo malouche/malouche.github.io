@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "An interactive teaching tool that draws many samples from a chosen population, builds a confidence interval from each, and shows visually how often the intervals actually cover the true parameter — curing the *95% confident* misconception. Companion to **StatTables**, **StatTests**, **StatRegress**, and **StatPower**; runs entirely in the browser, no backend."
 tags:
+- statistics-teaching
 - statistics
 - confidence-intervals
 - teaching

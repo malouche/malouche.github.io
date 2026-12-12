@@ -3,6 +3,7 @@ date: "2026-11-16T00:00:00Z"
 external_link: "https://fr2027-electoral-climate.netlify.app/"
 summary: "A research dashboard that follows the 2027 French presidential election through published polls, online attention and episodes of social tension. A Bayesian state-space model turns scattered first-round polls into a daily estimate with credible intervals, and simulations carried to election day give each candidate's chance of reaching the run-off. It is an academic example of how statistics can summarise noisy public data, not a forecast to bet on. Everything is built from public sources (Wikipedia poll lists under CC BY-SA 4.0, Wikimedia page views under CC0, GDELT and ACLED events), and the dashboard lists each source with its licence."
 tags:
+- elections-public-data
 - research-dashboards
 - elections
 - polls

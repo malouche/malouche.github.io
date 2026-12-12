@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "A browser-based replacement for the statistical tables at the back of stats textbooks. Pick a distribution ($Z$, $t$, $\\chi^{2}$, $F$, Binomial, Poisson, Exponential) and obtain a classical lookup table, a probability calculator with shaded plot, and a step-by-step formula breakdown — all three coordinated, with matching cells highlighted in the table."
 tags:
+- statistics-teaching
 - statistics
 - probability
 - education

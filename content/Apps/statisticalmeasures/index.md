@@ -5,6 +5,7 @@ image:
   focal_point: Smart
 summary: Statistical Measures Learning App
 tags:
+- statistics-teaching
 - statisticalmeasures
 - current
 title:  Statistical Measures Learning App

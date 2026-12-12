@@ -10,7 +10,7 @@ active: true
 weight: 40
 
 title: Apps
-subtitle: "Teaching and research applications, built as worked examples of how data and statistics are used in academic work."
+subtitle: "Teaching and research applications and R packages, built as worked examples of how data and statistics are used in academic work."
 
 content:
   # Page type to display. E.g. project.
@@ -26,10 +26,16 @@ content:
   filter_button:
   - name: All
     tag: current
-  - name: Research dashboards
-    tag: research-dashboards
+  - name: Statistics teaching
+    tag: statistics-teaching
   - name: Laboratory tools
     tag: laboratory-tools
+  - name: Biomedical dashboards
+    tag: biomedical-dashboards
+  - name: Elections and public data
+    tag: elections-public-data
+  - name: R packages
+    tag: r-package
   - name: Archive Apps
     tag: archive
 

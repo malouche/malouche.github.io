@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "An interactive teaching tool for **Principal Component Analysis**: paste or upload a numeric dataset and the app reports the eigen-decomposition of the (correlation or covariance) matrix, the scree plot, the cumulative variance explained, the score and loading matrices, and a coordinated biplot. Companion to **StatTables**, **StatTests**, **StatRegress**, **StatCI**, **StatPower**, and **StatCorr** — runs entirely in the browser, no backend."
 tags:
+- statistics-teaching
 - statistics
 - multivariate-analysis
 - pca

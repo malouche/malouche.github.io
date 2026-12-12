@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "An interactive teaching tool for the correlation coefficient: paste a bivariate dataset (or use a generator), and the app reports Pearson, Spearman, and Kendall coefficients with their inference, the scatter plot, and a Fisher-$z$ confidence interval for $\\rho$. Companion to **StatTables**, **StatTests**, **StatRegress**, **StatCI**, and **StatPower** — runs entirely in the browser, no backend."
 tags:
+- statistics-teaching
 - statistics
 - correlation
 - pearson

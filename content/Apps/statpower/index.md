@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "An interactive teaching tool for study design — pick a hypothesis test, enter any three of $\\{$effect size, $n$, $\\alpha$, power$\\}$, and the app solves for the fourth and plots the power curve. Companion to **StatTables**, **StatTests**, **StatCI**, and **StatRegress**; runs entirely in the browser, no backend."
 tags:
+- statistics-teaching
 - statistics
 - power-analysis
 - sample-size

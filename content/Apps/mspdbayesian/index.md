@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "An interactive companion to Al-Sharman et al. (2026), Journal of Multidisciplinary Healthcare, a comparative Bayesian network analysis of directional symptom dependencies in multiple sclerosis (n = 104) and Parkinson's disease (n = 54). It shows the learned networks, the reported edge strengths and the bootstrap edge stability, and it serves as an example of how to read a Bayesian network without mistaking arrows for causes. It uses only the results printed in the open-access article (CC BY-NC 3.0) and no participant-level data."
 tags:
+- biomedical-dashboards
 - research-dashboards
 - bayesian-networks
 - multiple-sclerosis

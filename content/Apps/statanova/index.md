@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "A teaching-focused, browser-only workbench for one-way analysis of variance: load a CSV, choose a factor (2–6 levels) and one or more continuous responses, and read the ANOVA table, the compact-letter-display (CLD) summary from Tukey HSD, and a forest plot of pairwise mean differences. Companion to **StatTests**, **StatRegress**, and **StatTables** — runs entirely client-side, no data leaves the browser."
 tags:
+- statistics-teaching
 - ANOVA
 - one-way-ANOVA
 - F-test

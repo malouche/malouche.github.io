@@ -7,6 +7,7 @@ image:
   preview_only: false
 summary: "A teaching-focused, browser-only workbench for linear regression: paste a CSV, fit an OLS model, and read the standard coefficient table, model summary, and residual diagnostics — with a drag-a-point mode for simple regression that updates the fit live. Companion to **StatTables** and **StatTests**; everything runs client-side, no data leaves the browser."
 tags:
+- statistics-teaching
 - regression
 - OLS
 - linear-model
