@@ -1,6 +1,9 @@
 ---
 date: "2026-06-23T00:00:00Z"
 external_link: "https://ms-pd-bayesian-dashboard.netlify.app/"
+# Short name and note for the software index on the home page.
+short_title: "MS & PD Networks"
+tagline: "Directional symptom dependencies in multiple sclerosis and Parkinson's disease"
 image:
   caption: "Header of the dashboard, with the study at a glance for Al-Sharman et al. (2026, *Journal of Multidisciplinary Healthcare*)."
   focal_point: Smart

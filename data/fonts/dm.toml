@@ -1,0 +1,9 @@
+# Typefaces of the whole site. Selected by `font: dm` in config/_default/params.yaml.
+name = "DM"
+
+google_fonts = "family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600"
+
+heading_font = "Libre Franklin"
+body_font = "Libre Franklin"
+nav_font = "Libre Franklin"
+mono_font = "IBM Plex Mono"

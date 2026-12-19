@@ -1,0 +1,19 @@
+{{- /*
+  Site footer, shared by the home page and, through
+  layouts/partials/site_footer.html, by every other page.
+*/ -}}
+{{- $lic := site.Params.copyright_license -}}
+<footer class="dm-foot">
+  <span>&copy; {{ now.Year }} {{ site.Title }}</span>
+  <span class="dm-foot__links">
+    {{- with site.GetPage "/privacy.md" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end -}}
+    {{- with site.GetPage "/terms.md" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end -}}
+    {{- if $lic.enable -}}
+      {{- $code := "by" -}}
+      {{- if not $lic.allow_commercial }}{{ $code = printf "%s-nc" $code }}{{ end -}}
+      {{- if not $lic.allow_derivatives }}{{ $code = printf "%s-nd" $code }}{{ else if $lic.share_alike }}{{ $code = printf "%s-sa" $code }}{{ end -}}
+      <a href="https://creativecommons.org/licenses/{{ $code }}/4.0" rel="noopener license">CC {{ upper $code }} 4.0</a>
+    {{- end -}}
+  </span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://wowchemy.com/" rel="noopener">Wowchemy</a></span>
+</footer>

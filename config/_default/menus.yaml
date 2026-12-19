@@ -1,26 +1,25 @@
-# Navigation Links
-#   To link a homepage widget, specify the URL as a hash `#` followed by the filename of the
-#     desired widget in your `content/home/` folder.
-#   The weight parameter defines the order that the links will appear in.
+# Main menu, shown in the masthead of every page
+# (layouts/partials/dm/masthead.html). `weight` gives the order.
+# Start each url with a slash. A link to a PDF gets a small "PDF" mark.
 main:
-  - name: Biography
-    url: '#about'
+  - name: Research
+    url: '/#research'
     weight: 10
-  - name: Recent Publications
-    url: '#publications'
+  - name: Publications
+    url: '/publication/'
     weight: 20
   - name: Preprints
-    url: '#preprints'
+    url: '/preprints/'
     weight: 25
-  - name: Dashboards
-    url: '#projects'
+  - name: Software
+    url: '/software/'
     weight: 30
-  - name: Tutorials/Talks
-    url: '#tutorials'
+  - name: Teaching
+    url: '/teaching/'
     weight: 35
-  - name: Apps
-    url: '#Apps'
+  - name: About
+    url: '/about/'
     weight: 40
   - name: CV
-    url: "uploads/resume.pdf"
+    url: '/uploads/resume.pdf'
     weight: 45

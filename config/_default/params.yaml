@@ -5,10 +5,13 @@
 
 # Appearance
 
-theme: minimal
-day_night: true
-font: ''
-font_size: L
+# `dm` is the site's own colour theme and font set: data/themes/dm.toml and
+# data/fonts/dm.toml. The stock values were `theme: minimal`, `font: ''`,
+# `day_night: true` and `font_size: L`.
+theme: dm
+day_night: false
+font: dm
+font_size: M
 
 # SEO
 

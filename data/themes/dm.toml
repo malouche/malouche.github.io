@@ -1,0 +1,18 @@
+# Colour theme of the inner pages (everything except the home page).
+# Selected by `theme: dm` in config/_default/params.yaml.
+# The same colours are in assets/scss/dm/_tokens.scss for the home page.
+name = "DM"
+light = true
+
+primary = "#8a1538"
+
+link = "#8a1538"
+link_hover = "#5e0e26"
+
+menu_primary = "#fff"
+menu_text = "#12161c"
+menu_text_active = "#8a1538"
+menu_title = "#12161c"
+
+home_section_odd = "rgb(255, 255, 255)"
+home_section_even = "rgb(255, 255, 255)"

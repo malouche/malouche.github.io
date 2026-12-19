@@ -1,0 +1,51 @@
+# Posts drawn in the "Where" band under Figure 1 on the home page
+# (layouts/partials/dm/figure.html). Dates are from the CV.
+#
+# Years can carry a fraction: 2021.5 is the middle of 2021, 2022.6 is August 2022.
+#   at:          one moment (drawn as a small square)
+#   from / to:   a period (drawn as a bar); leave `to` out for the current post
+#   lane:        0 is the main row; 1 and 2 are the rows for visiting posts
+#   tone:        accent (current post), mid (darker grey); default is light grey
+#   label_side:  left, right or below, when the label does not fit in the bar
+#   short:       label used on phones; a post with no `short` is not labelled there
+
+posts:
+  - label: "PhD, Toulouse"
+    short: "PhD"
+    at: 1997.8
+    lane: 0
+
+  - label: "University of Carthage, Tunis · 2003–2021"
+    short: "Carthage, Tunis"
+    from: 2003
+    to: 2021.5
+    lane: 0
+
+  - label: "Cairo · 2021–2022"
+    from: 2021.5
+    to: 2022.58
+    lane: 0
+    tone: mid
+    label_side: below
+
+  - label: "Qatar University"
+    short: "Qatar University"
+    from: 2022.6
+    lane: 0
+    tone: accent
+
+  - label: "Stanford, Fulbright · 2011"
+    at: 2011.5
+    lane: 1
+    label_side: left
+
+  - label: "Yale · 2014–2019"
+    from: 2014
+    to: 2020
+    lane: 1
+
+  - label: "Michigan, Fulbright · 2016–2017"
+    from: 2016.6
+    to: 2017.5
+    lane: 2
+    label_side: right

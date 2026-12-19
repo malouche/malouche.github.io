@@ -1,0 +1,191 @@
+{{- /*
+  Figure 1 of the home page: one dot per publication, by year (across) and by
+  research theme (rows), with the "Where" band of posts underneath.
+
+  Everything is read at build time:
+    content/publication/<paper>/index.md   date, title, publication_types, tags
+    data/research_themes.yaml             the rows and which paper goes in which
+    data/career.yaml                      the posts in the "Where" band
+
+  Input: dict "mode" "wide" (default; desktop, every dot is a link)
+                     "narrow" (phones; labels above each row, dots are not links)
+  Written for Hugo 0.91.2 (no math.Max, so limits are tested with `if`).
+*/ -}}
+{{- $wide := ne (.mode | default "wide") "narrow" -}}
+{{- $D := site.Data.research_themes -}}
+{{- $pubs := (where site.RegularPages "Section" "publication").ByDate -}}
+{{- if $pubs -}}
+{{- $s := newScratch -}}
+{{- $y0 := (index $pubs 0).Date.Year -}}
+{{- $y1 := now.Year -}}
+
+{{- /* 1. Put every paper in its cell: theme x year. */ -}}
+{{- range $pubs -}}
+  {{- if gt .Date.Year $y1 }}{{ $y1 = .Date.Year }}{{ end -}}
+  {{- $slug := lower .File.ContentBaseName -}}
+  {{- $key := "other" -}}
+  {{- with $D.papers }}{{ with index . $slug }}{{ $key = . }}{{ end }}{{ end -}}
+  {{- with .Params.research_theme }}{{ $key = . }}{{ end -}}
+  {{- $s.Add (printf "c|%s|%d" $key .Date.Year) (slice .) -}}
+  {{- $s.Add (printf "n|%s" $key) 1 -}}
+{{- end -}}
+{{- $rows := $D.themes | default slice -}}
+{{- if $s.Get "n|other" }}{{ $rows = $rows | append (dict "key" "other" "label" "Other fields") }}{{ end -}}
+
+{{- /* 2. Geometry. */ -}}
+{{- $W := 1200.0 }}{{ $x0 := 262.0 }}{{ $x1 := 1148.0 }}{{ $pitch := 11.0 }}{{ $r := 4.6 }}{{ $ro := 3.9 }}{{ $across := 2 }}{{ $top := 6.0 }}{{ $lift := 11.0 -}}
+{{- if not $wide }}{{ $W = 360.0 }}{{ $x0 = 4.0 }}{{ $x1 = 356.0 }}{{ $pitch = 7.4 }}{{ $r = 3.1 }}{{ $ro = 2.5 }}{{ $across = 1 }}{{ $top = 0.0 }}{{ $lift = 8.0 }}{{ end -}}
+{{- $ny := add (sub $y1 $y0) 1 -}}
+{{- $slot := div (sub $x1 $x0) (float $ny) -}}
+
+{{- /* Row heights follow the tallest stack of dots in the row. */ -}}
+{{- $cursor := $top -}}
+{{- range $rows -}}
+  {{- $key := .key }}{{ $max := 0 -}}
+  {{- range seq $y0 $y1 }}{{ with $s.Get (printf "c|%s|%d" $key .) }}{{ if gt (len .) $max }}{{ $max = len . }}{{ end }}{{ end }}{{ end -}}
+  {{- $stack := math.Ceil (div (float $max) (float $across)) -}}
+  {{- $rh := add 21.0 (mul $stack $pitch) -}}
+  {{- if $wide -}}
+    {{- if lt $rh 54.0 }}{{ $rh = 54.0 }}{{ end -}}
+  {{- else -}}
+    {{- $rh = add 32.0 (mul $stack $pitch) -}}
+    {{- if lt $rh 46.0 }}{{ $rh = 46.0 }}{{ end -}}
+  {{- end -}}
+  {{- $s.Set (printf "t|%s" $key) $cursor -}}
+  {{- $cursor = add $cursor $rh -}}
+  {{- $s.Set (printf "b|%s" $key) $cursor -}}
+{{- end -}}
+{{- $axis := $cursor -}}
+
+{{- $posts := site.Data.career.posts | default slice -}}
+{{- $lanes := 0 -}}
+{{- range $posts }}{{ $l := int (.lane | default 0) }}{{ if ge $l $lanes }}{{ $lanes = add $l 1 }}{{ end }}{{ end -}}
+{{- $H := add $axis 30.0 -}}
+{{- if $posts -}}
+  {{- if $wide }}{{ $H = add $axis (add 44.0 (mul (float $lanes) 25.0)) }}{{ else }}{{ $H = add $axis 66.0 }}{{ end -}}
+{{- end -}}
+{{- $id := cond $wide "dm-fig-t" "dm-fig-tn" -}}
+
+<svg class="dm-fig dm-fig--{{ cond $wide "wide" "narrow" }}" viewBox="0 0 {{ printf "%.0f" $W }} {{ printf "%.0f" $H }}" role="img" aria-labelledby="{{ $id }}">
+<title id="{{ $id }}">{{ len $pubs }} publications from {{ $y0 }} to {{ $y1 }}, one dot per paper, in rows by research theme</title>
+
+{{- /* 3. Light vertical guides. */ -}}
+{{- $step := cond $wide 5 10 -}}
+{{- range seq $y0 $y1 -}}
+  {{- if eq (mod . $step) 0 -}}
+    {{- $xc := add $x0 (mul (add (float (sub . $y0)) 0.5) $slot) }}
+<line class="g" x1="{{ printf "%.1f" $xc }}" y1="{{ printf "%.0f" (add $top 8.0) }}" x2="{{ printf "%.1f" $xc }}" y2="{{ printf "%.0f" $axis }}"/>
+  {{- end -}}
+{{- end -}}
+
+{{- /* 4. Rows: label, count, dots. */ -}}
+{{- $last := sub (len $rows) 1 -}}
+{{- range $i, $row := $rows -}}
+  {{- $key := $row.key -}}
+  {{- $base := $s.Get (printf "b|%s" $key) -}}
+  {{- $rtop := $s.Get (printf "t|%s" $key) -}}
+  {{- $n := $s.Get (printf "n|%s" $key) | default 0 -}}
+  {{- $ly := sub $base 7.0 }}{{ if not $wide }}{{ $ly = add $rtop 16.0 }}{{ end }}
+{{ if lt $i $last }}<line class="g" x1="0" y1="{{ printf "%.0f" $base }}" x2="{{ printf "%.0f" $W }}" y2="{{ printf "%.0f" $base }}"/>{{ end }}
+<text class="rl" x="0" y="{{ printf "%.0f" $ly }}">{{ $row.label }}</text>
+<text class="rc" x="{{ printf "%.0f" $W }}" y="{{ printf "%.0f" $ly }}" text-anchor="end">{{ $n }}</text>
+  {{- range $y := seq $y0 $y1 -}}
+    {{- with $s.Get (printf "c|%s|%d" $key $y) -}}
+      {{- $m := len . -}}
+      {{- $xc := add $x0 (mul (add (float (sub $y $y0)) 0.5) $slot) -}}
+      {{- range $k, $p := . -}}
+        {{- $cx := $xc -}}
+        {{- if and (gt $m 1) (gt $across 1) }}{{ $cx = add $xc (mul (sub (float (mod $k $across)) 0.5) $pitch) }}{{ end -}}
+        {{- $cy := sub (sub $base $lift) (mul (float (div $k $across)) $pitch) -}}
+        {{- $types := $p.Params.publication_types | default slice -}}
+        {{- $tags := $p.Params.tags | default slice -}}
+        {{- $conf := or (in $types "1") (in $tags "Conference proceedings") (in $tags "Congress abstract") -}}
+        {{- $venue := $p.Params.publication_short | default (index (split (replace ($p.Params.publication | default "") "*" "") ",") 0) -}}
+        {{- if $wide }}
+<a{{ if not $p.Params.link_disabled }} href="{{ $p.RelPermalink }}"{{ end }} data-t="{{ $p.Title }}" data-m="{{ $y }} · {{ $venue }}" aria-label="{{ $y }}: {{ $p.Title }}"><circle class="h" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="5.5"/><circle class="d{{ if $conf }} o{{ end }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ cond $conf $ro $r }}"/></a>
+        {{- else }}
+<circle class="d{{ if $conf }} o{{ end }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ cond $conf $ro $r }}"/>
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+
+{{- /* 5. Year axis. A multiple of the step too close to either end is skipped. */ -}}
+{{- $near := cond $wide 2 4 }}
+<line class="ax" x1="{{ printf "%.0f" $x0 }}" y1="{{ printf "%.0f" $axis }}" x2="{{ printf "%.0f" $x1 }}" y2="{{ printf "%.0f" $axis }}"/>
+{{- range seq $y0 $y1 -}}
+  {{- $show := or (eq . $y0) (eq . $y1) -}}
+  {{- if and (eq (mod . $step) 0) (ge (sub . $y0) $near) (ge (sub $y1 .) $near) }}{{ $show = true }}{{ end -}}
+  {{- if $show -}}
+    {{- $xc := add $x0 (mul (add (float (sub . $y0)) 0.5) $slot) }}
+<line class="ax" x1="{{ printf "%.1f" $xc }}" y1="{{ printf "%.0f" $axis }}" x2="{{ printf "%.1f" $xc }}" y2="{{ printf "%.0f" (add $axis 5.0) }}"/>
+    {{- /* On phones the first and last labels would be cut off at the edges. */ -}}
+    {{- $anchor := "middle" }}{{ $tx := $xc -}}
+    {{- if not $wide -}}
+      {{- if eq . $y0 }}{{ $anchor = "start" }}{{ $tx = $x0 }}{{ else if eq . $y1 }}{{ $anchor = "end" }}{{ $tx = $x1 }}{{ end -}}
+    {{- end }}
+<text class="tk" x="{{ printf "%.1f" $tx }}" y="{{ printf "%.0f" (add $axis (cond $wide 20.0 17.0)) }}" text-anchor="{{ $anchor }}">{{ . }}</text>
+  {{- end -}}
+{{- end -}}
+
+{{- /* 6. The "Where" band. */ -}}
+{{- if $posts -}}
+{{- if $wide -}}
+  {{- $wy := add $axis 40.0 }}
+<text class="wl" x="0" y="{{ printf "%.0f" (add $wy 14.0) }}">Where</text>
+  {{- range $posts -}}
+    {{- $yy := add $wy (mul (float (.lane | default 0)) 25.0) -}}
+    {{- $side := .label_side | default "" -}}
+    {{- if isset . "at" -}}
+      {{- $x := add $x0 (mul (sub (float .at) (float $y0)) $slot) }}
+<rect class="wm" x="{{ printf "%.1f" (sub $x 3.0) }}" y="{{ printf "%.0f" (add $yy 7.0) }}" width="6" height="6"/>
+      {{- if eq $side "left" }}
+<text class="wt" x="{{ printf "%.1f" (sub $x 9.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}" text-anchor="end">{{ .label }}</text>
+      {{- else }}
+<text class="wt" x="{{ printf "%.1f" (add $x 9.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
+      {{- end -}}
+    {{- else -}}
+      {{- $xa := add (add $x0 (mul (sub (float .from) (float $y0)) $slot)) 1.0 -}}
+      {{- $xb := $x1 -}}
+      {{- if isset . "to" }}{{ $xb = sub (add $x0 (mul (sub (float .to) (float $y0)) $slot)) 1.0 }}{{ end -}}
+      {{- $tone := .tone | default "" }}
+<rect class="wb{{ with $tone }} wb--{{ . }}{{ end }}" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" $yy }}" width="{{ printf "%.1f" (sub $xb $xa) }}" height="20"/>
+      {{- if eq $side "right" }}
+<text class="wt" x="{{ printf "%.1f" (add $xb 7.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
+      {{- else if eq $side "below" }}
+<text class="wt" x="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y="{{ printf "%.0f" (add $yy 39.0) }}" text-anchor="middle">{{ .label }}</text>
+      {{- else }}
+<text class="wt{{ if eq $tone "accent" }} wt--on{{ end }}" x="{{ printf "%.1f" (add $xa 8.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- $wy := add $axis 32.0 -}}
+  {{- range where $posts "lane" 0 -}}
+    {{- $post := . -}}
+    {{- if isset . "at" -}}
+      {{- $x := add $x0 (mul (sub (float .at) (float $y0)) $slot) }}
+<rect class="wm" x="{{ printf "%.1f" (sub $x 2.5) }}" y="{{ printf "%.0f" (add $wy 1.5) }}" width="5" height="5"/>
+      {{- with .short }}
+<text class="wt" x="{{ printf "%.1f" (sub $x 2.5) }}" y="{{ printf "%.0f" (add $wy 24.0) }}">{{ . }}</text>
+      {{- end -}}
+    {{- else -}}
+      {{- $xa := add (add $x0 (mul (sub (float .from) (float $y0)) $slot)) 0.5 -}}
+      {{- $xb := $x1 -}}
+      {{- if isset . "to" }}{{ $xb = sub (add $x0 (mul (sub (float .to) (float $y0)) $slot)) 0.5 }}{{ end -}}
+      {{- $tone := .tone | default "" }}
+<rect class="wb{{ with $tone }} wb--{{ . }}{{ end }}" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" $wy }}" width="{{ printf "%.1f" (sub $xb $xa) }}" height="8"/>
+      {{- with .short -}}
+        {{- if isset $post "to" }}
+<text class="wt" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" (add $wy 24.0) }}">{{ . }}</text>
+        {{- else }}
+<text class="wt" x="{{ printf "%.1f" $xb }}" y="{{ printf "%.0f" (add $wy 24.0) }}" text-anchor="end">{{ . }}</text>
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- end }}
+</svg>
+{{- end -}}

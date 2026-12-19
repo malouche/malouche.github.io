@@ -1,0 +1,25 @@
+{{- /*
+  Site masthead: the name on the left, the main menu on the right.
+  Shared by the home page (layouts/index.html) and, through
+  layouts/partials/navbar.html, by every other page.
+
+  Input: dict "page" <page> "home" <bool>
+  The menu is config/_default/menus.yaml.
+*/ -}}
+{{- $page := .page -}}
+<header class="dm-mast">
+  {{ if .home -}}
+  <h1 class="dm-mast__name"><a href="{{ "/" | relURL }}">{{ site.Title }}</a></h1>
+  {{- else -}}
+  <a class="dm-mast__name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+  {{- end }}
+  <nav class="dm-mast__nav" aria-label="Main">
+    {{- range site.Menus.main -}}
+      {{- $url := .URL -}}
+      {{- $isSection := and (hasPrefix $url "/") (strings.HasSuffix $url "/") (ne $url "/") -}}
+      {{- $current := and $isSection (hasPrefix $page.RelPermalink ($url | relURL)) -}}
+      {{- $isFile := strings.HasSuffix (lower $url) ".pdf" }}
+    <a href="{{ $url }}"{{ if $current }} aria-current="page"{{ end }}>{{ .Name }}{{ if $isFile }}<span class="dm-mast__tag">PDF</span>{{ end }}</a>
+    {{- end }}
+  </nav>
+</header>

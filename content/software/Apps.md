@@ -7,8 +7,7 @@ widget: portfolio
 headless: true
 active: true
 # Order that this section appears on the page.
-weight: 40
-
+weight: 10
 title: Apps
 subtitle: "Teaching and research applications and R packages, built as worked examples of how data and statistics are used in academic work."
 

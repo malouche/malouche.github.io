@@ -1,0 +1,14 @@
+// Footer (layouts/partials/dm/footer.html).
+.dm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 16px 0 40px;
+  border-top: 2px solid var(--dm-ink);
+  font: 400 12px/1.6 var(--dm-mono);
+  color: var(--dm-muted);
+}
+.dm-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.dm-foot a:hover { color: var(--dm-accent); }
+.dm-foot__links a + a { margin-left: 18px; }

@@ -1,0 +1,113 @@
+// Styles for every page except the home page, added after the theme's own.
+// The home page has its own stylesheet: assets/scss/dm/home.scss.
+@import "dm/tokens";
+@import "dm/masthead";
+@import "dm/footer";
+
+// ---------------------------------------------------------------- page frame
+body {
+  margin-top: 0 !important; // the masthead is not fixed, so no offset is needed
+  color: var(--dm-ink);
+  -webkit-font-smoothing: antialiased;
+}
+html { scroll-padding-top: 16px; }
+.dm-chrome {
+  width: 100%;
+  max-width: 1264px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.page-footer > .container { max-width: none; padding: 0; margin-top: 64px; }
+@media (max-width: 860px) {
+  .dm-chrome { padding: 0 20px; }
+}
+
+// ---------------------------------------------------------------- type
+h1, h2, h3, h4, h5, h6 {
+  color: var(--dm-ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h1, .article-title, .home-section .section-heading h1 {
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+.section-heading p, .page-subtitle { color: var(--dm-muted); }
+code, kbd, pre, samp { font-family: var(--dm-mono); }
+
+// ---------------------------------------------------------------- lists of papers
+// Titles in ink, so a long list is not a wall of colour; the accent is for hover.
+.pub-list-item { margin-bottom: 1.1rem; }
+.pub-list-item > a:not(.btn),
+.pub-list-item > .pub-title { color: var(--dm-ink); font-weight: 600; }
+.pub-list-item .article-metadata a { color: inherit; }
+.pub-list-item a:not(.btn):hover { color: var(--dm-accent); }
+.pub-status-pill {
+  margin-left: 6px;
+  font: 500 11px var(--dm-mono);
+  letter-spacing: 0.03em;
+  color: var(--dm-accent);
+}
+.media.stream-item .article-title a { color: var(--dm-ink); }
+.media.stream-item .article-title a:hover { color: var(--dm-accent); }
+
+// ---------------------------------------------------------------- buttons, cards, forms
+.btn { border-radius: 0; box-shadow: none !important; }
+.btn-outline-primary { border-color: var(--dm-ink); color: var(--dm-ink); }
+.btn-outline-primary:hover,
+.btn-outline-primary:focus { border-color: var(--dm-accent); background: var(--dm-accent); color: #fff; }
+.btn-links .btn { font-family: var(--dm-mono); letter-spacing: 0.02em; }
+
+.card, .card-simple {
+  border: 1px solid var(--dm-hair);
+  border-radius: 0;
+  box-shadow: none;
+}
+.card:hover, .card-simple:hover { border-color: var(--dm-ink); box-shadow: none; }
+.card .card-image, .card img { border-radius: 0; }
+.form-control, .custom-select { border-radius: 0; border-color: var(--dm-hair); }
+.form-control:focus, .custom-select:focus { border-color: var(--dm-ink); box-shadow: none; }
+img, .article-banner { border-radius: 0; }
+
+// Filter bar above the grids of apps and dashboards: quiet text buttons.
+.project-toolbar .project-filters .btn-toolbar { display: block; }
+.project-toolbar .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.project-toolbar .btn,
+.project-toolbar .btn.btn-primary,
+.project-toolbar .btn.btn-large {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  padding: 5px 11px;
+  border: 1px solid var(--dm-hair) !important;
+  border-radius: 0 !important;
+  background: var(--dm-paper) !important;
+  color: var(--dm-ink) !important;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-shadow: none;
+}
+.project-toolbar .btn:hover { border-color: var(--dm-ink) !important; }
+.project-toolbar .btn.active {
+  border-color: var(--dm-ink) !important;
+  background: var(--dm-ink) !important;
+  color: #fff !important;
+}
+
+// ---------------------------------------------------------------- sections of a page made of sections
+.home-section { padding: 56px 0; }
+.home-section + .home-section { border-top: 2px solid var(--dm-ink); }
+
+// ---------------------------------------------------------------- phones
+@media (max-width: 700px) {
+  // Same left edge as the masthead, and headings on the left like the home page.
+  .dm-chrome { padding: 0 20px; }
+  .universal-wrapper,
+  .article-container,
+  .home-section > .container { padding-left: 20px; padding-right: 20px; }
+  .home-section { padding: 40px 0; }
+}
+// The theme centres section headings below 992px (a Bootstrap utility, hence !important).
+.home-section .section-heading { align-items: flex-start !important; text-align: left; }

@@ -1,0 +1,10 @@
+{{- /*
+  Replaces the theme's navigation bar on every page except the home page
+  (which calls the masthead itself). `id="navbar-main"` is kept because the
+  theme's scripts measure that element.
+*/ -}}
+{{ if site.Params.main_menu.enable | default true }}
+<div class="dm-chrome" id="navbar-main">
+  {{ partial "dm/masthead" (dict "page" . "home" false) }}
+</div>
+{{ end }}

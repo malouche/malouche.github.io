@@ -1,0 +1,122 @@
+# Research themes for Figure 1 on the home page (layouts/partials/dm/figure.html).
+#
+# `themes` are the rows of the figure, top to bottom. To rename a row, change
+# its label. To reorder rows, reorder this list.
+#
+# `papers` says which row each publication belongs to. The name on the left is
+# the paper's folder under content/publication/, in lower case.
+#
+# For a new paper you can either add a line here, or write
+#     research_theme: clin
+# in the paper's own index.md (that takes priority). A paper with neither
+# appears in an extra row called "Other fields", so nothing is ever lost.
+
+themes:
+  - key: prob
+    label: "Probability theory"
+  - key: ph
+    label: "Public health & epidemiology"
+  - key: gm
+    label: "Graphical models & Bayesian networks"
+  - key: bio
+    label: "Bioinformatics & immunogenetics"
+  - key: clin
+    label: "Clinical & biomedical studies"
+  - key: sens
+    label: "Sensory & consumer science"
+  - key: env
+    label: "Environment, agriculture & energy"
+  - key: edu
+    label: "Education, surveys & policy"
+
+papers:
+
+  # Probability theory
+  malouche1997-action-quadratique: prob             # 1997  L'action quadratique du groupe des homographies sur les familles expon
+  malouche1998-natural-exponential: prob            # 1998  Natural exponential families associated to Pick functions
+  letac2000-markov-chain: prob                      # 2000  The Markov chain associated to a Pick function
+  letac2002-real-powers: prob                       # 2002  The real powers of the convolution of a negative binomial distribution
+  kokonendji2008-property-count: prob               # 2008  A property of count distributions in the Hinde–Demétrio family
+
+  # Public health & epidemiology
+  arfa2007-familial-aggregation: ph                 # 2007  Familial aggregation and excess maternal transmission of type 2 diabet
+  arfa2008-lack-association: ph                     # 2008  Lack of association between the angiotensin-converting enzyme gene (I/
+  arfa2010-absence-d: ph                            # 2010  Absence d'association entre les polymorphismes du système rénine angio
+  arfa2010-lack-association: ph                     # 2010  Lack of association between renin-angiotensin system (RAS) polymorphis
+  karaoud2014-effets-temperature: ph                # 2014  Les effets de la température sur la mortalité chez les personnes âgées
+  karaoud2014-methodologie-analyse: ph              # 2014  Méthodologie de l'analyse de la relation température–mortalité en Tuni
+  karaoud2014-mortalite-parmi: ph                   # 2014  La mortalité parmi les enfants âgés de moins de 15 ans en Tunisie peut
+  karaoud2014-mortalite-temperature: ph             # 2014  Mortalité et température journalière en Tunisie : une étude multi-régi
+  saidi2015-forecasting-tunisian: ph                # 2015  Forecasting Tunisian type 2 diabetes prevalence to 2027: validation of
+  saidi2016-assessment-cardiovascular: ph           # 2016  Assessment of cardiovascular risk in Tunisia: applying the Framingham 
+  talmoudi2017-comparative-performance: ph          # 2017  Comparative performance analysis for generalized additive and generali
+  talmoudi2017-modeling-zoonotic: ph                # 2017  Modeling zoonotic cutaneous leishmaniasis incidence in central Tunisia
+  saidi2019-comparing-strategies: ph                # 2019  Comparing strategies to prevent stroke and ischemic heart disease in t
+  saidi2019-explaining-income: ph                   # 2019  Explaining income-related inequalities in cardiovascular risk factors 
+  saidi2019-premature-mortality: ph                 # 2019  Premature mortality attributable to smoking among Tunisian men in 2009
+  salem2019-tunisian-population: ph                 # 2019  Tunisian population quality of life: a general analysis using SF-36
+  impactcovid: ph                                   # 2021  Impact of contact tracing, respect of isolation, and lockdown in reduc
+
+  # Graphical models & Bayesian networks
+  malouche2008-estimating-high: gm                  # 2008  Estimating high dimensional faithful Gaussian graphical models by low-
+  malouche2009-determining-full: gm                 # 2009  Determining full conditional independence by low-order conditioning
+  malouche2009-mixed-graphical: gm                  # 2009  Mixed graphical model selection using Holm's procedure
+  malouche2011-gaussian-covariance: gm              # 2011  Gaussian covariance faithful Markov trees
+  aouinti2013-graphical-interaction: gm             # 2013  Graphical interaction models to extract predictive risk factors of the
+  faithful2021: gm                                  # 2021  Implications of Faithfulness in Graphical Models
+  describind: gm                                    # 2023  Describing Conditional Independence Statements Using Undirected Graphs
+  alkhinji1: gm                                     # 2025  Modeling Chronic Pain Interconnections Using Bayesian Networks, Insigh
+  alsharman2026: gm                                 # 2026  Directional Symptom Dependencies in Multiple Sclerosis and Parkinson’s
+  alkhinji3: gm                                     # 2026  Probabilistic pathways from chronic pain to suicidal ideation in Qatar
+
+  # Bioinformatics & immunogenetics
+  ghouila2009-application-multi: bio                # 2009  Application of Multi-SOM clustering approach to macrophage gene expres
+  ghouila2009-multi-som: bio                        # 2009  Multi-SOM: a novel clustering approach for gene expression analysis
+  aouinti2015-imgt-highv: bio                       # 2015  IMGT/HighV-QUEST statistical significance of IMGT clonotype (AA) diver
+  aouinti2016-correction-imgt: bio                  # 2016  Correction: IMGT/HighV-QUEST statistical significance of IMGT clonotyp
+  aouinti2016-imgt-statclonotype: bio               # 2016  IMGT/StatClonotype for pairwise evaluation and visualization of NGS IG
+
+  # Clinical & biomedical studies
+  ranjanomennahary2011-comparison-radiograph: clin  # 2011  Comparison of radiograph-based texture analysis and bone mineral densi
+  fehri2013-carcinoma-unknown: clin                 # 2013  Carcinoma of unknown primary: retrospective study of 437 patients trea
+  selmi2015-volume-radius: clin                     # 2015  The volume radius function: a new descriptor for the segmentation of v
+  khlaifi2018-swallowing-sound: clin                # 2018  Swallowing sound recognition at home using GMM
+  ibrahimpaper: clin                                # 2024  Impact of birth weight to placental weight ratio and other perinatal r
+  khalil1: clin                                     # 2024  The Comparative Ability of Five Mobility and Balance Outcome Measures 
+  khalil2: clin                                     # 2024  Factors Affecting the Quality of Sleep and Physical Activity Participa
+  imunepaper: clin                                  # 2025  Immune checkpoint inhibitors in pancreatic adenocarcinoma: a systemati
+  alkhinji2: clin                                   # 2026  Hematological abnormalities in clinically diagnosed non-alcoholic stea
+  cardioriskautoimmuneahjplus: clin                 # 2026  Autoimmune disorders and cardiovascular disease: a matched cross-secti
+  differentiallabmonitoring: clin                   # 2026  Differential laboratory monitoring in autoimmune disease: a matched ca
+  jcts2026cardioburden: clin                        # 2026  Comparative cardiovascular risk burden across autoimmune diseases: evi
+  jcts2026tp53: clin                                # 2026  Why TP53 expression varies in lymphoma: insights from a Bayesian meta-
+  jcts2026vaccinedurability: clin                   # 2026  Translating vaccine durability data into personalized protection for a
+  rasinhibitorspdac: clin                           # 2026  Allele-stratified activity of RAS inhibitors in pancreatic ductal aden
+  tp53dlbclmetabmcmrm: clin                         # 2026  Bayesian and frequentist meta-analysis of GCB-classification heterogen
+
+  # Sensory & consumer science
+  hassine2012-influence-variety: sens               # 2012  Influence of variety, geographical site and extraction system on virgi
+  benhassine2013-physicochemical-sensory: sens      # 2013  Physicochemical and sensory characteristics of virgin olive oils in re
+  hassine2014-consumer-discrimination: sens         # 2014  Consumer discrimination of Chemlali and Arbequina olive oil cultivars 
+  hassine2015-characterization-preference: sens     # 2015  Characterization and preference mapping of autochthonous and introduce
+  rebhi2017-approach-external: sens                 # 2017  An approach for external preference mapping improvement by denoising c
+  rebhi2017-decision-making: sens                   # 2017  Decision making about products development through consumer preference
+  kongbonga2019-front-face: sens                    # 2019  Front-face fluorescence using UV-LED coupled to USB spectrometer to di
+  benhassine2022-chemometric-analysis: sens         # 2022  Chemometric analysis and physicochemical composition of foreign and Tu
+  benhassine2022-effect-processing: sens            # 2022  Effect of processing technology on chemical, sensory, and consumers' h
+  sensmapr: sens                                    # 2023  SensMap R package and SensMapGUI shiny web application for sensory and
+
+  # Environment, agriculture & energy
+  ghribi2014-survey-multi: env                      # 2014  A survey on multi-agent management approaches in the context of intell
+  triki2014-distribution-resting: env               # 2014  Distribution of resting cysts of the potentially toxic dinoflagellate 
+  triki2017-do-levels: env                          # 2017  Do the levels of industrial pollutants influence the distribution and 
+  mekki2019-study-breeding: env                     # 2019  Study of the breeding systems of sheeps in the montagnous area of nort
+  losadaecheberria2023-influence-drying: env        # 2023  Influence of drying temperature and harvesting season on phenolic cont
+  phthalatestoten: env                              # 2026  Global Phthalate Occurrence and Risk Assessment in Drinking Water: A C
+
+  # Education, surveys & policy
+  kerfai2016-performance-measurement: edu           # 2016  Performance measurement and quality costing in Tunisian manufacturing 
+  benstead2017-tablet-computers: edu                # 2017  Using tablet computers to implement surveys in challenging environment
+  mizza1: edu                                       # 2025  Flipped classroom evaluation and blended learning potential a case stu
+  kilaw2026: edu                                    # 2026  Legislating the Future: Statistical Foresight as a Foundation for Anti
+  mizza2: edu                                       # 2026  Multi-Modal Virtual Reality in Engineering Education: A Design Case St

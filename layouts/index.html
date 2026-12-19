@@ -1,0 +1,242 @@
+{{- /*
+  Home page.
+
+  A stand-alone page: it does not use the Wowchemy base template, Bootstrap or
+  jQuery. It reads the same content as the rest of the site:
+
+    content/_index.md                 statement, profile links, caption place
+    content/authors/admin/            portrait, role, first paragraph of the bio
+    content/publication/              Figure 1 and "Recent papers"
+    content/preprints/                the preprint count
+    content/Apps/ (tag `current`)     the software index
+    data/research_themes.yaml         rows of Figure 1
+    data/career.yaml                  the "Where" band of Figure 1
+    config/_default/menus.yaml        the menu
+
+  Styles: assets/scss/dm/home.scss.
+
+  The sections of the old one-page home now have their own pages:
+  content/preprints/, content/about/, content/software/, content/teaching/.
+  What is left in content/home/ is no longer shown anywhere.
+*/ -}}
+{{- $lang := site.LanguageCode | default "en-us" -}}
+{{- partial "functions/parse_theme" . -}}
+{{- .Scratch.Set "use_cdn" 1 -}}
+{{- $author := site.GetPage "authors/admin" -}}
+{{- $statement := .Params.statement | default "" -}}
+{{- $desc := .Params.description | default site.Params.description | default $statement -}}
+{{- $title := .Params.head_title | default site.Title -}}
+{{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse -}}
+{{- $npre := 0 -}}
+{{- with site.GetPage "/preprints" }}{{ range .Resources.ByType "page" }}{{ $npre = add $npre (len (findRE "<h3" .Content)) }}{{ end }}{{ end -}}
+<!DOCTYPE html>
+<html lang="{{ $lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $desc }}">
+  <meta name="author" content="{{ site.Title }}">
+  <meta name="theme-color" content="#8a1538">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="alternate" hreflang="{{ $lang }}" href="{{ .Permalink }}">
+  {{ with .OutputFormats.Get "RSS" }}<link rel="alternate" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ site.Title }}">{{ end }}
+  {{ with site.Home.OutputFormats.Get "WebAppManifest" }}<link rel="manifest" href="{{ .RelPermalink }}">{{ end }}
+  <link rel="icon" type="image/png" href="{{ (partial "functions/get_icon" 32).RelPermalink }}">
+  <link rel="apple-touch-icon" type="image/png" href="{{ (partial "functions/get_icon" 180).RelPermalink }}">
+  <meta property="twitter:card" content="summary">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
+  <meta property="twitter:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
+  <meta property="og:locale" content="{{ $lang }}">
+  {{ partial "jsonld/main" (dict "page" . "summary" $desc) }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {{ with .Scratch.Get "google_fonts" }}<link rel="stylesheet" {{ printf "href=\"https://fonts.googleapis.com/css2?%s&display=swap\"" . | safeHTMLAttr }}>{{ end }}
+  {{- $css := resources.Get "scss/dm/home.scss" | toCSS (dict "targetPath" "css/dm-home.css" "outputStyle" "compressed") -}}
+  {{- if hugo.IsProduction }}{{ $css = $css | fingerprint "md5" }}{{ end }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  {{ partial "marketing/google_analytics" . }}
+  {{ if templates.Exists "wowchemycms/single.wowchemycms_config.yml" }}<script src="https://identity.netlify.com/v1/netlify-identity-widget.js" defer></script>{{ end }}
+</head>
+<body class="dm-home">
+<div class="dm-wrap">
+
+{{ partial "dm/masthead" (dict "page" . "home" true) }}
+
+<main>
+<div class="dm-open">
+  <div class="dm-open__say">
+    <p class="dm-open__statement">{{ $statement }}</p>
+    <ul class="dm-open__links">
+      {{- range .Params.profiles }}
+      <li><a href="{{ .url }}" rel="noopener me">{{ .name }}</a></li>
+      {{- end }}
+      {{- with site.Params.email }}
+      <li><a href="mailto:{{ . }}">Email</a></li>
+      {{- end }}
+    </ul>
+  </div>
+  {{- with $author }}
+  {{- $role := .Params.role -}}
+  {{- $org := "" }}{{ with .Params.organizations }}{{ $org = trim (index . 0).name " " }}{{ end -}}
+  {{- with .Resources.GetMatch "avatar.*" }}
+  {{- $img := .Fill "640x800 Top q82" }}
+  <figure class="dm-open__portrait">
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="Portrait of {{ site.Title }}">
+    <figcaption>{{ site.Title }}{{ with $role }}, {{ . }}{{ end }}{{ with $org }}, {{ . }}{{ end }}{{ with $.Params.place }}, {{ . }}{{ end }}.</figcaption>
+  </figure>
+  {{- end }}
+  {{- end }}
+</div>
+
+<section id="research" class="dm-sec">
+  <div class="dm-sh">
+    <h2><span class="dm-sh__fn">Figure 1</span>{{ len $pubs }} papers, {{ (index $pubs.Reverse 0).Date.Year }} to {{ (index $pubs 0).Date.Year }}</h2>
+    <a href="{{ "/publication/" | relURL }}">All publications</a>
+  </div>
+  <div class="dm-plot dm-plot--wide">{{ partial "dm/figure" (dict "mode" "wide") }}</div>
+  <div class="dm-plot dm-plot--narrow">{{ partial "dm/figure" (dict "mode" "narrow") }}</div>
+  <div class="dm-read is-idle" id="dm-read" aria-live="polite"><span class="dm-read__m">One dot, one paper</span><span class="dm-read__t">Point at a dot to read its title. Click to open the paper.</span></div>
+  <p class="dm-cap">
+    <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="#12161c"/></svg>Journal article</span>
+    <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.3" fill="#fff" stroke="#12161c" stroke-width="1.4"/></svg>Conference paper or abstract</span><br>
+    Each row is a research theme, ordered by the year of its first paper. One dot is one paper.
+  </p>
+</section>
+
+<section id="papers" class="dm-sec">
+  <div class="dm-sh">
+    <h2>Recent papers</h2>
+    <span class="dm-sh__more">
+      <a href="{{ "/publication/" | relURL }}">All {{ len $pubs }} publications</a>
+      {{- if $npre }}<a href="{{ "/preprints/" | relURL }}">{{ $npre }} preprints</a>{{ end }}
+    </span>
+  </div>
+  <ol class="dm-papers">
+    {{- range first 5 $pubs }}
+    {{- $others := slice }}{{ range .Params.authors }}{{ if ne . "admin" }}{{ $others = $others | append . }}{{ end }}{{ end -}}
+    {{- $n := len $others -}}
+    {{- $venue := .Params.publication_short | default (index (split (replace (.Params.publication | default "") "*" "") ",") 0) }}
+    <li>
+      <span class="dm-papers__when">{{ .Date.Format "Jan 2006" }}</span>
+      <span class="dm-papers__what">
+        {{- /* `link_disabled: true` marks a paper whose page is not public yet. */}}
+        {{ if .Params.link_disabled }}<span class="dm-papers__title">{{ .Title }}</span>{{ else }}<a class="dm-papers__title" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        <span class="dm-papers__who">
+          {{- if eq $n 0 }}Sole author
+          {{- else if eq $n 1 }}With {{ index $others 0 }}
+          {{- else if eq $n 2 }}With {{ index $others 0 }} and {{ index $others 1 }}
+          {{- else if eq $n 3 }}With {{ index $others 0 }}, {{ index $others 1 }} and {{ index $others 2 }}
+          {{- else }}With {{ index $others 0 }}, {{ index $others 1 }} and {{ sub $n 2 }} others
+          {{- end -}}
+        </span>
+      </span>
+      <span class="dm-papers__where"><i>{{ $venue }}</i>{{ with .Params.status }}<span class="dm-papers__status">{{ . }}</span>{{ end }}</span>
+    </li>
+    {{- end }}
+  </ol>
+</section>
+
+{{- /* Software index: every entry of content/Apps tagged `current`, grouped by tag.
+       The short name and the note come from the title ("Name — note" or
+       "Name: note"); `short_title` and `tagline` in the entry override them. */ -}}
+{{- $sw := newScratch -}}
+{{- $nsw := 0 -}}
+{{- range site.RegularPages.ByTitle -}}
+  {{- $tags := .Params.tags | default slice -}}
+  {{- if and (eq (lower .Section) "apps") (in $tags "current") -}}
+    {{- $g := "dash" -}}
+    {{- if in $tags "r-package" }}{{ $g = "r" }}
+    {{- else if in $tags "laboratory-tools" }}{{ $g = "lab" }}
+    {{- else if in $tags "revision" }}{{ $g = "rev" }}
+    {{- else if in $tags "statistics-teaching" }}{{ $g = "teach" }}{{ end -}}
+    {{- $sw.Add $g (slice .) -}}
+    {{- $nsw = add $nsw 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $groups := slice (dict "k" "teach" "t" "Teaching statistics") (dict "k" "lab" "t" "Laboratory tools") (dict "k" "r" "t" "R packages") (dict "k" "dash" "t" "Research dashboards") (dict "k" "rev" "t" "Course revision") }}
+<section id="software" class="dm-sec">
+  <div class="dm-sh">
+    <h2>Software, free to use</h2>
+    <a href="{{ "/software/" | relURL }}">All {{ $nsw }}, with descriptions</a>
+  </div>
+  <div class="dm-soft">
+    {{- range $groups }}
+    {{- $grp := . }}
+    {{- with $sw.Get .k }}
+    <div class="dm-grp">
+      <h3>{{ $grp.t }} <em>{{ len . }}</em></h3>
+      <ul>
+        {{- range . }}
+        {{- $name := .Title }}{{ $note := "" -}}
+        {{- $parts := split .Title " — " -}}
+        {{- if gt (len $parts) 1 }}{{ $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) " — " -}}
+        {{- else }}{{ $parts = split .Title ": " }}{{ if gt (len $parts) 1 }}{{ $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) ": " }}{{ end }}{{ end -}}
+        {{- with .Params.short_title }}{{ $name = . }}{{ end }}{{ with .Params.tagline }}{{ $note = . }}{{ end -}}
+        {{- $ext := .Params.external_link | default "" }}
+        <li><a href="{{ $ext | default .RelPermalink }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}><span class="dm-grp__tx"><b>{{ $name }}</b>{{ with $note }}<span>{{ . }}</span>{{ end }}</span></a></li>
+        {{- end }}
+      </ul>
+    </div>
+    {{- end }}
+    {{- end }}
+  </div>
+  <p class="dm-soft__more"><a href="{{ "/software/" | relURL }}">Earlier Shiny apps and the dashboards that accompany papers are on the software page.</a></p>
+</section>
+
+<section id="about" class="dm-sec">
+  <div class="dm-sh"><h2>About</h2></div>
+  <div class="dm-about">
+    <div class="dm-about__bio">
+      {{- with $author }}{{ with findRE "(?s)<p>.*?</p>" .Content 1 }}{{ index . 0 | safeHTML }}{{ end }}{{ end -}}
+    </div>
+    <ul class="dm-about__links">
+      <li><a href="{{ "/about/" | relURL }}">Full biography</a></li>
+      <li><a href="{{ "/uploads/resume.pdf" | relURL }}">Curriculum vitae<span class="dm-tag">PDF</span></a></li>
+      <li><a href="{{ "/teaching/" | relURL }}">Tutorials and talks</a></li>
+      {{- with site.Params.email }}
+      <li><a href="mailto:{{ . }}">Write to me</a></li>
+      {{- end }}
+    </ul>
+  </div>
+</section>
+</main>
+
+{{ partial "dm/footer" . }}
+</div>
+
+<script>
+(function () {
+  // Links made before the redesign pointed at sections of the old one-page home.
+  var moved = {
+    "#publications": {{ "/publication/" | relURL }},
+    "#preprints": {{ "/preprints/" | relURL }},
+    "#projects": {{ "/software/#projects" | relURL }},
+    "#Apps": {{ "/software/#Apps" | relURL }},
+    "#tutorials": {{ "/teaching/" | relURL }},
+    "#biography": {{ "/about/" | relURL }}
+  };
+  function go() { if (moved[location.hash]) { location.replace(moved[location.hash]); return true; } return false; }
+  if (go()) return;
+  window.addEventListener("hashchange", go);
+
+  // Figure 1: show the paper under the pointer in the line below the figure.
+  var read = document.getElementById("dm-read");
+  if (!read) return;
+  var m = read.querySelector(".dm-read__m"), t = read.querySelector(".dm-read__t");
+  var m0 = m.textContent, t0 = t.textContent;
+  document.querySelectorAll(".dm-fig--wide a").forEach(function (a) {
+    function on() { read.classList.remove("is-idle"); m.textContent = a.dataset.m; t.textContent = a.dataset.t; }
+    function off() { read.classList.add("is-idle"); m.textContent = m0; t.textContent = t0; }
+    a.addEventListener("mouseenter", on); a.addEventListener("focus", on);
+    a.addEventListener("mouseleave", off); a.addEventListener("blur", off);
+  });
+})();
+</script>
+{{ partial "cookie_consent" . }}
+</body>
+</html>
