@@ -1,0 +1,23 @@
+{{- /*
+  What the publications page needs to know about one paper.
+
+  Input:  a publication page.
+  Output: dict "theme" <key in data/research_themes.yaml, or "other">
+               "label" <name of that theme>
+               "conf"  <true for a conference paper or abstract>
+
+  The same rules place the dots of Figure 1 (layouts/partials/dm/figure.html):
+  the theme is `research_theme` in the paper's own index.md if set, otherwise
+  the line for the paper's folder in data/research_themes.yaml.
+*/ -}}
+{{- $D := site.Data.research_themes -}}
+{{- $key := "" -}}
+{{- with $D.papers }}{{ with index . (lower $.File.ContentBaseName) }}{{ $key = . }}{{ end }}{{ end -}}
+{{- with .Params.research_theme }}{{ $key = . }}{{ end -}}
+{{- $label := "" -}}
+{{- range $D.themes }}{{ if eq .key $key }}{{ $label = .label }}{{ end }}{{ end -}}
+{{- if not $label }}{{ $key = "other" }}{{ $label = "Other fields" }}{{ end -}}
+{{- $types := .Params.publication_types | default slice -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $conf := or (in $types "1") (in $tags "Conference proceedings") (in $tags "Congress abstract") -}}
+{{- return (dict "theme" $key "label" $label "conf" $conf) -}}

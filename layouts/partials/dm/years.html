@@ -1,0 +1,67 @@
+{{- /*
+  Figure 2, on the publications page: one dot per paper, stacked by year.
+  Each year is a link to that year in the list below, and the script of the
+  page fades the dots of papers that the current filter hides.
+
+  Input: dict "pubs" <the papers, newest first, in the order of the list>
+              "mode" "wide" (default) or "narrow" (phones)
+  A dot carries data-i, the position of its paper in "pubs"; the list item of
+  the same paper has id "p<position>".
+  Written for Hugo 0.91.2 (no math.Max, so limits are tested with `if`).
+*/ -}}
+{{- $wide := ne (.mode | default "wide") "narrow" -}}
+{{- $pubs := .pubs -}}
+{{- if $pubs -}}
+{{- $s := newScratch -}}
+{{- $y0 := (index $pubs 0).Date.Year }}{{ $y1 := now.Year -}}
+{{- range $i, $p := $pubs -}}
+  {{- $y := $p.Date.Year -}}
+  {{- if lt $y $y0 }}{{ $y0 = $y }}{{ end }}{{ if gt $y $y1 }}{{ $y1 = $y }}{{ end -}}
+  {{- $m := partial "dm/paper-meta" $p -}}
+  {{- $s.Add (printf "y|%d" $y) (slice (dict "i" $i "conf" $m.conf)) -}}
+{{- end -}}
+{{- $max := 1 -}}
+{{- range seq $y0 $y1 }}{{ with $s.Get (printf "y|%d" .) }}{{ if gt (len .) $max }}{{ $max = len . }}{{ end }}{{ end }}{{ end -}}
+
+{{- $W := 1200.0 }}{{ $x0 := 6.0 }}{{ $x1 := 1194.0 }}{{ $pitch := 10.5 }}{{ $r := 4.4 }}{{ $ro := 3.7 }}{{ $across := 2 }}{{ $lift := 9.0 }}{{ $foot := 26.0 -}}
+{{- if not $wide }}{{ $W = 360.0 }}{{ $x0 = 2.0 }}{{ $x1 = 358.0 }}{{ $pitch = 6.6 }}{{ $r = 2.8 }}{{ $ro = 2.3 }}{{ $across = 1 }}{{ $lift = 7.0 }}{{ $foot = 20.0 }}{{ end -}}
+{{- $ny := add (sub $y1 $y0) 1 -}}
+{{- $slot := div (sub $x1 $x0) (float $ny) -}}
+{{- $stack := math.Ceil (div (float $max) (float $across)) -}}
+{{- $axis := add 10.0 (add $lift (mul $stack $pitch)) -}}
+{{- $H := add $axis $foot -}}
+{{- $id := cond $wide "dm-yrs-t" "dm-yrs-tn" -}}
+{{- $step := cond $wide 1 10 -}}
+{{- $near := cond $wide 0 4 }}
+<svg class="dm-yrs dm-yrs--{{ cond $wide "wide" "narrow" }}" viewBox="0 0 {{ printf "%.0f" $W }} {{ printf "%.0f" $H }}" role="img" aria-labelledby="{{ $id }}">
+<title id="{{ $id }}">Papers per year, {{ $y0 }} to {{ $y1 }}: one dot per paper</title>
+{{- range $y := seq $y0 $y1 -}}
+  {{- $xl := add $x0 (mul (float (sub $y $y0)) $slot) -}}
+  {{- $xc := add $xl (mul 0.5 $slot) -}}
+  {{- $list := $s.Get (printf "y|%d" $y) -}}
+  {{- $show := or (eq $y $y0) (eq $y $y1) -}}
+  {{- if and (eq (mod $y $step) 0) (ge (sub $y $y0) $near) (ge (sub $y1 $y) $near) }}{{ $show = true }}{{ end -}}
+  {{- $anchor := "middle" }}{{ $tx := $xc -}}
+  {{- if not $wide -}}
+    {{- if eq $y $y0 }}{{ $anchor = "start" }}{{ $tx = $x0 }}{{ else if eq $y $y1 }}{{ $anchor = "end" }}{{ $tx = $x1 }}{{ end -}}
+  {{- end -}}
+  {{- if $list }}
+<a href="#y{{ $y }}" aria-label="{{ $y }}: {{ len $list }} {{ cond (eq (len $list) 1) "paper" "papers" }}"><rect class="h" x="{{ printf "%.1f" $xl }}" y="0" width="{{ printf "%.1f" $slot }}" height="{{ printf "%.0f" $H }}"/>
+    {{- $m := len $list -}}
+    {{- range $k, $e := $list -}}
+      {{- $cx := $xc -}}
+      {{- if and (gt $m 1) (gt $across 1) }}{{ $cx = add $xc (mul (sub (float (mod $k $across)) 0.5) $pitch) }}{{ end -}}
+      {{- $cy := sub (sub $axis $lift) (mul (float (div $k $across)) $pitch) }}
+<circle class="d{{ if $e.conf }} o{{ end }}" data-i="{{ $e.i }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ cond $e.conf $ro $r }}"/>
+    {{- end -}}
+    {{- if $show }}
+<text class="tk" x="{{ printf "%.1f" $tx }}" y="{{ printf "%.0f" (add $axis (cond $wide 18.0 14.0)) }}" text-anchor="{{ $anchor }}">{{ $y }}</text>
+    {{- end }}
+</a>
+  {{- else if $show }}
+<text class="tk tk--none" x="{{ printf "%.1f" $tx }}" y="{{ printf "%.0f" (add $axis (cond $wide 18.0 14.0)) }}" text-anchor="{{ $anchor }}">{{ $y }}</text>
+  {{- end -}}
+{{- end }}
+<line class="ax" x1="{{ printf "%.0f" $x0 }}" y1="{{ printf "%.0f" $axis }}" x2="{{ printf "%.0f" $x1 }}" y2="{{ printf "%.0f" $axis }}"/>
+</svg>
+{{- end -}}

@@ -1,0 +1,30 @@
+{{- /*
+  Short name, one-line note and group of one entry of content/Apps.
+
+  Input:  an Apps page.
+  Output: dict "name"  <short name>
+               "note"  <the rest of the title>
+               "group" <teach | lab | r | dash | rev, or "old" for an archived app>
+
+  The name and the note come from the title ("Name — note" or "Name: note");
+  `short_title` and `tagline` in the entry's index.md override them.
+  The group comes from the entry's tags.
+*/ -}}
+{{- $name := .Title }}{{ $note := "" -}}
+{{- $parts := split .Title " — " -}}
+{{- if gt (len $parts) 1 -}}
+  {{- $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) " — " -}}
+{{- else -}}
+  {{- $parts = split .Title ": " -}}
+  {{- if gt (len $parts) 1 }}{{ $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) ": " }}{{ end -}}
+{{- end -}}
+{{- with .Params.short_title }}{{ $name = . }}{{ end -}}
+{{- with .Params.tagline }}{{ $note = . }}{{ end -}}
+{{- $tags := .Params.tags | default slice -}}
+{{- $g := "dash" -}}
+{{- if not (in $tags "current") }}{{ $g = "old" }}
+{{- else if in $tags "r-package" }}{{ $g = "r" }}
+{{- else if in $tags "laboratory-tools" }}{{ $g = "lab" }}
+{{- else if in $tags "revision" }}{{ $g = "rev" }}
+{{- else if in $tags "statistics-teaching" }}{{ $g = "teach" }}{{ end -}}
+{{- return (dict "name" $name "note" $note "group" $g) -}}

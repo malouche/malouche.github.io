@@ -1,0 +1,93 @@
+// Software page (layouts/dm/software.html).
+
+// ------------------------------------------------------------- contents
+.dm-toc ul { margin: 0; padding: 0; list-style: none; }
+.dm-toc a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 7px;
+  border-bottom: 1px solid var(--dm-hair);
+  font-size: 14.5px;
+  line-height: 1.35;
+  font-weight: 500;
+  em { font: 400 12px var(--dm-mono); color: var(--dm-muted); }
+  &:hover span { color: var(--dm-accent); }
+}
+
+// ------------------------------------------------------------- one app
+.dm-app {
+  display: grid;
+  grid-template-columns: 208px 1fr 112px;
+  gap: 0 24px;
+  align-items: start;
+  padding: 20px 0 21px;
+  border-bottom: 1px solid var(--dm-hair);
+}
+.dm-app__tile {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--dm-hair);
+  background: var(--dm-band);
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  &:hover { border-color: var(--dm-ink); }
+}
+// An app with no picture gets its name set in type instead.
+.dm-app__tile--type {
+  display: flex;
+  align-items: flex-end;
+  padding: 12px 13px;
+  span { font-size: 19px; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; }
+}
+.dm-app h3 {
+  margin: -2px 0 0;
+  font-size: 18.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.014em;
+  a:hover { color: var(--dm-accent); }
+}
+.dm-app__note { margin: 3px 0 0; font-size: 15px; line-height: 1.4; font-weight: 500; }
+.dm-app__sum { max-width: 60ch; margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--dm-muted); }
+.dm-app__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  a { @include ruled-link; white-space: nowrap; }
+}
+.dm-app__when { padding-top: 2px; font: 400 11.5px var(--dm-mono); color: var(--dm-muted); }
+
+// ------------------------------------------------------------- plain lists
+.dm-catgrp ul.dm-plain { column-count: 2; column-gap: 32px; }
+.dm-plain li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0 9px;
+  border-bottom: 1px solid var(--dm-hair);
+  break-inside: avoid;
+  font-size: 14.5px;
+  line-height: 1.4;
+  a:hover { color: var(--dm-accent); }
+  span { font: 400 12px var(--dm-mono); color: var(--dm-muted); }
+}
+
+@media (max-width: 900px) {
+  // The contents become a row of words above the catalogue.
+  .dm-toc ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .dm-toc a { gap: 6px; border-bottom: 0; }
+  .dm-rail__note { margin-top: 10px; }
+}
+@media (max-width: 760px) {
+  .dm-app { grid-template-columns: 112px 1fr; gap: 0 16px; }
+  .dm-app__tile--type { padding: 8px 9px; span { font-size: 13px; } }
+  .dm-app__links { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-top: 10px; }
+  .dm-catgrp ul.dm-plain { column-count: 1; }
+}

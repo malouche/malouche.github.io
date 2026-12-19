@@ -1,0 +1,160 @@
+{{- /*
+  Software page (/software/): a catalogue of the apps and R packages in use,
+  then the earlier apps and the dashboards that accompany papers.
+
+  A stand-alone page, like the home page: no Wowchemy base template.
+  Used by content/software/index.md (type: dm, layout: software). It reads:
+    content/Apps/<app>/index.md      title, summary, tags, external_link, date,
+                                     optional short_title and tagline
+    content/Apps/<app>/featured.*    the picture, when there is one
+    content/project/<x>/index.md     title, date, external_link
+
+  An app is "in use" when it has the tag `current`; its group comes from its
+  tags (see layouts/partials/dm/app-meta.html). Every other app is listed
+  under "Earlier apps". To add an app, add a folder under content/Apps.
+
+  The ids "Apps" and "projects" are kept: older links point at them.
+  Styles: assets/scss/dm/_page.scss and _software.scss.
+*/ -}}
+{{- $lang := site.LanguageCode | default "en-us" -}}
+{{- $sw := newScratch -}}
+{{- $nsw := 0 }}{{ $links := slice -}}
+{{- range site.RegularPages.ByTitle -}}
+  {{- if eq (lower .Section) "apps" -}}
+    {{- $m := partial "dm/app-meta" . -}}
+    {{- $sw.Add $m.group (slice .) -}}
+    {{- if ne $m.group "old" }}{{ $nsw = add $nsw 1 }}{{ with .Params.external_link }}{{ $links = $links | append . }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $groups := slice (dict "k" "teach" "t" "Teaching statistics") (dict "k" "lab" "t" "Laboratory tools") (dict "k" "r" "t" "R packages") (dict "k" "dash" "t" "Research dashboards") (dict "k" "rev" "t" "Course revision") -}}
+{{- $old := ($sw.Get "old" | default slice) -}}
+{{- /* Dashboards that are already listed above as an app are not repeated. */ -}}
+{{- $proj := slice -}}
+{{- range (where site.RegularPages "Section" "project").ByDate.Reverse -}}
+  {{- if not (and .Params.external_link (in $links .Params.external_link)) }}{{ $proj = $proj | append . }}{{ end -}}
+{{- end -}}
+{{- $tex := dict "\\chi^{2}" "χ²" "\\rho" "ρ" "\\alpha" "α" "\\beta" "β" "\\theta" "θ" "\\mu" "μ" "\\sigma" "σ" "\\lambda" "λ" "\\{" "{" "\\}" "}" "\\%" "%" -}}
+{{- $title := printf "%s | %s" .Title site.Title -}}
+{{- $desc := .Params.summary | default .Params.lede | default site.Params.description -}}
+<!DOCTYPE html>
+<html lang="{{ $lang }}">
+<head>
+{{ partial "dm/head" (dict "page" . "title" $title "desc" $desc) }}
+</head>
+<body class="dm-page dm-sw">
+<div class="dm-wrap">
+
+{{ partial "dm/masthead" (dict "page" . "home" false) }}
+
+<main>
+<header class="dm-ph">
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.lede }}<p class="dm-ph__lede">{{ . | markdownify }}</p>{{ end }}
+</header>
+
+<div class="dm-cols">
+  <aside class="dm-rail">
+    <div class="dm-rail__in">
+      <nav class="dm-toc" aria-labelledby="dm-toc-h">
+        <h2 class="dm-rail__h" id="dm-toc-h">On this page</h2>
+        <ul>
+          {{- range $groups }}{{ $grp := . }}{{ with $sw.Get .k }}
+          <li><a href="#g-{{ $grp.k }}"><span>{{ $grp.t }}</span><em>{{ len . }}</em></a></li>
+          {{- end }}{{ end }}
+          {{- with $old }}
+          <li><a href="#earlier"><span>Earlier apps</span><em>{{ len . }}</em></a></li>
+          {{- end }}
+          {{- with $proj }}
+          <li><a href="#projects"><span>Dashboards and reports</span><em>{{ len . }}</em></a></li>
+          {{- end }}
+        </ul>
+      </nav>
+      <p class="dm-rail__note">{{ $nsw }} apps and packages in use. All are free to use.</p>
+    </div>
+  </aside>
+
+  <div class="dm-main" id="Apps">
+    {{- range $groups }}
+    {{- $grp := . }}
+    {{- with $sw.Get .k }}
+    <section class="dm-catgrp" id="g-{{ $grp.k }}">
+      <h2><span>{{ $grp.t }}</span><em>{{ len . }}</em></h2>
+      <ul>
+        {{- range . }}
+        {{- $m := partial "dm/app-meta" . -}}
+        {{- $ext := .Params.external_link | default "" -}}
+        {{- $href := $ext | default .RelPermalink -}}
+        {{- /* The opening sentences of the summary, as plain text. Summaries are
+               written for pages that typeset mathematics; this page does not,
+               so the few TeX symbols they use are replaced by the characters. */ -}}
+        {{- $sum := .Params.summary | default "" -}}
+        {{- range $k, $v := $tex }}{{ $sum = replace $sum $k $v }}{{ end -}}
+        {{- $sum = replace $sum "$" "" | markdownify | plainify | htmlUnescape -}}
+        {{- $short := "" }}{{ $done := false -}}
+        {{- range split $sum ". " -}}
+          {{- $one := trim . " " -}}
+          {{- if and $one (not $done) -}}
+            {{- if not $short }}{{ $short = printf "%s." $one -}}
+            {{- else if lt (add (len $short) (len $one)) 230 }}{{ $short = printf "%s %s." $short $one -}}
+            {{- else }}{{ $done = true }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $short = replaceRE "\\.\\.$" "." $short -}}
+        {{- /* A summary that only repeats the title adds nothing. */ -}}
+        {{- if eq (lower (trim $short " .")) (lower (trim .Title " .")) }}{{ $short = "" }}{{ end }}
+        <li class="dm-app">
+          {{- with .Resources.GetMatch "featured.*" }}
+          {{- $img := .Fill "416x260 Top webp q82" }}
+          <a class="dm-app__tile" href="{{ $href }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }} tabindex="-1" aria-hidden="true"><img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="" loading="lazy"></a>
+          {{- else }}
+          <a class="dm-app__tile dm-app__tile--type" href="{{ $href }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }} tabindex="-1" aria-hidden="true"><span>{{ $m.name }}</span></a>
+          {{- end }}
+          <div class="dm-app__tx">
+            <h3><a href="{{ $href }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ $m.name }}</a></h3>
+            {{ with $m.note }}<p class="dm-app__note">{{ . }}</p>{{ end }}
+            {{ with $short }}<p class="dm-app__sum">{{ . }}</p>{{ end }}
+          </div>
+          <p class="dm-app__links">
+            {{- if $ext }}<a href="{{ $ext }}" target="_blank" rel="noopener">Open<span aria-hidden="true"> &#8599;</span></a>{{ end -}}
+            {{- if or (not $ext) (gt (len .Plain) 0) }}<a href="{{ .RelPermalink }}">About it</a>{{ end -}}
+            <span class="dm-app__when">{{ .Date.Format "Jan 2006" }}</span>
+          </p>
+        </li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $old }}
+    <section class="dm-catgrp" id="earlier">
+      <h2><span>Earlier apps</span><em>{{ len . }}</em></h2>
+      <ul class="dm-plain">
+        {{- range sort . "Date" "desc" }}
+        {{- $ext := .Params.external_link | default "" }}
+        <li><a href="{{ $ext | default .RelPermalink }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ .Title }}</a><span>{{ .Date.Year }}</span></li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+
+    {{- with $proj }}
+    <section class="dm-catgrp" id="projects">
+      <h2><span>Dashboards and reports</span><em>{{ len . }}</em></h2>
+      <ul class="dm-plain">
+        {{- range . }}
+        {{- $ext := .Params.external_link | default "" }}
+        <li><a href="{{ $ext | default .RelPermalink }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}>{{ .Title }}</a><span>{{ .Date.Year }}</span></li>
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
+  </div>
+</div>
+</main>
+
+{{ partial "dm/footer" . }}
+</div>
+{{ partial "cookie_consent" . }}
+</body>
+</html>

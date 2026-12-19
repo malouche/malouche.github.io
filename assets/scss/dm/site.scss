@@ -1,19 +1,22 @@
-// Home page (layouts/index.html). Compiled on its own: the home page does not
-// load the theme's stylesheet.
+// Styles of the stand-alone pages: home (layouts/index.html), publications
+// (layouts/section/publication.html) and software (layouts/dm/software.html).
+// Compiled on its own: these pages do not load the theme's stylesheet.
+// The parts for publications and software are imported at the end.
 @import "tokens";
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body.dm-home {
+body.dm-page {
   margin: 0;
   background: var(--dm-paper);
   color: var(--dm-ink);
   font: 400 16px/1.5 var(--dm-sans);
   -webkit-font-smoothing: antialiased;
 }
-.dm-home a { color: inherit; text-decoration: none; }
-.dm-home a:focus-visible { outline: 2px solid var(--dm-accent); outline-offset: 3px; }
+.dm-page a { color: inherit; text-decoration: none; }
+.dm-page a:focus-visible { outline: 2px solid var(--dm-accent); outline-offset: 3px; }
 .dm-wrap { max-width: 1264px; margin: 0 auto; padding: 0 32px; }
+.dm-page [hidden] { display: none !important; }
 
 @import "masthead";
 @import "footer";
@@ -97,6 +100,7 @@ body.dm-home {
 .dm-fig .d.o { fill: var(--dm-paper); stroke: var(--dm-ink); stroke-width: 1.4; }
 .dm-fig .h { fill: transparent; }
 .dm-fig a:hover .d, .dm-fig a:focus .d { fill: var(--dm-accent); stroke: var(--dm-accent); }
+.dm-fig a.rla:hover .rl, .dm-fig a.rla:focus .rl { fill: var(--dm-accent); }
 .dm-fig a:focus { outline: none; }
 .dm-fig a:focus-visible .h { stroke: var(--dm-accent); stroke-width: 1.5; }
 .dm-fig .wb { fill: var(--dm-band); }
@@ -174,6 +178,7 @@ a.dm-papers__title:hover { color: var(--dm-accent); text-decoration: underline; 
     font: 500 12px var(--dm-mono);
     letter-spacing: 0.02em;
     em { font-style: normal; color: var(--dm-muted); }
+    a:hover { color: var(--dm-accent); }
   }
   ul { margin: 0; padding: 0; list-style: none; }
   li a {
@@ -232,3 +237,7 @@ a.dm-papers__title:hover { color: var(--dm-accent); text-decoration: underline; 
   .dm-cap__k { display: block; }
   .dm-cap br { display: none; }
 }
+
+@import "page";
+@import "publications";
+@import "software";

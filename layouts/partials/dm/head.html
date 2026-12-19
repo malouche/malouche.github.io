@@ -1,0 +1,42 @@
+{{- /*
+  Contents of <head> for the stand-alone pages (home, publications, software).
+  These pages do not use the Wowchemy base template, Bootstrap or jQuery.
+
+  Input: dict "page" <page> "title" <text> "desc" <text>
+  Styles: assets/scss/dm/site.scss.
+*/ -}}
+{{- $page := .page -}}
+{{- $title := .title -}}
+{{- $desc := .desc -}}
+{{- $lang := site.LanguageCode | default "en-us" -}}
+{{- partial "functions/parse_theme" $page -}}
+{{- $page.Scratch.Set "use_cdn" 1 -}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $desc }}">
+  <meta name="author" content="{{ site.Title }}">
+  <meta name="theme-color" content="#8a1538">
+  <link rel="canonical" href="{{ $page.Permalink }}">
+  <link rel="alternate" hreflang="{{ $lang }}" href="{{ $page.Permalink }}">
+  {{ with $page.OutputFormats.Get "RSS" }}<link rel="alternate" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ site.Title }}">{{ end }}
+  {{ with site.Home.OutputFormats.Get "WebAppManifest" }}<link rel="manifest" href="{{ .RelPermalink }}">{{ end }}
+  <link rel="icon" type="image/png" href="{{ (partial "functions/get_icon" 32).RelPermalink }}">
+  <link rel="apple-touch-icon" type="image/png" href="{{ (partial "functions/get_icon" 180).RelPermalink }}">
+  <meta property="twitter:card" content="summary">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:url" content="{{ $page.Permalink }}">
+  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:description" content="{{ $desc }}">
+  <meta property="og:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
+  <meta property="twitter:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
+  <meta property="og:locale" content="{{ $lang }}">
+  {{ partial "jsonld/main" (dict "page" $page "summary" $desc) }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  {{ with $page.Scratch.Get "google_fonts" }}<link rel="stylesheet" {{ printf "href=\"https://fonts.googleapis.com/css2?%s&display=swap\"" . | safeHTMLAttr }}>{{ end }}
+  {{- $css := resources.Get "scss/dm/site.scss" | toCSS (dict "targetPath" "css/dm.css" "outputStyle" "compressed") -}}
+  {{- if hugo.IsProduction }}{{ $css = $css | fingerprint "md5" }}{{ end }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  {{ partial "marketing/google_analytics" $page }}
+  {{ if templates.Exists "wowchemycms/single.wowchemycms_config.yml" }}<script src="https://identity.netlify.com/v1/netlify-identity-widget.js" defer></script>{{ end }}

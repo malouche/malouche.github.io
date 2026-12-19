@@ -1,0 +1,225 @@
+{{- /*
+  Publications page (/publication/): every paper, newest first, grouped by
+  year, with a filter by research theme, by type and by words.
+
+  A stand-alone page, like the home page: no Wowchemy base template.
+  It reads:
+    content/publication/<paper>/index.md   title, authors, date, publication,
+                                           doi, url_pdf, url_source, status,
+                                           link_disabled, publication_types, tags
+    content/publication/<paper>/*.bib      offered as "BibTeX" when present
+    data/research_themes.yaml              the themes (shared with Figure 1)
+
+  Without JavaScript the whole list is shown and the filter is left out.
+  A link such as /publication/?theme=gm opens the list already filtered; the
+  row labels of Figure 1 on the home page use it.
+
+  Styles: assets/scss/dm/_page.scss and _publications.scss.
+*/ -}}
+{{- $lang := site.LanguageCode | default "en-us" -}}
+{{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse -}}
+{{- $D := site.Data.research_themes -}}
+{{- $me := site.Title }}{{ with site.GetPage "authors/admin" }}{{ $me = .Title }}{{ end -}}
+{{- $s := newScratch -}}
+{{- $nj := 0 }}{{ $nc := 0 -}}
+{{- range $pubs -}}
+  {{- $m := partial "dm/paper-meta" . -}}
+  {{- $s.Add (printf "k|%s" $m.theme) 1 -}}
+  {{- $s.Add (printf "y|%d" .Date.Year) 1 -}}
+  {{- if $m.conf }}{{ $nc = add $nc 1 }}{{ else }}{{ $nj = add $nj 1 }}{{ end -}}
+{{- end -}}
+{{- $rows := $D.themes | default slice -}}
+{{- if $s.Get "k|other" }}{{ $rows = $rows | append (dict "key" "other" "label" "Other fields") }}{{ end -}}
+{{- $n := len $pubs -}}
+{{- $y1 := now.Year }}{{ $y0 := now.Year -}}
+{{- if $pubs }}{{ $y1 = (index $pubs 0).Date.Year }}{{ $y0 = (index $pubs.Reverse 0).Date.Year }}{{ end -}}
+{{- $npre := 0 -}}
+{{- with site.GetPage "/preprints" }}{{ range .Resources.ByType "page" }}{{ $npre = add $npre (len (findRE "<h3" .Content)) }}{{ end }}{{ end -}}
+{{- $title := printf "%s | %s" .Title site.Title -}}
+{{- $desc := printf "The %d publications of %s, %d to %d, by year, with links to each article." $n $me $y0 $y1 -}}
+<!DOCTYPE html>
+<html lang="{{ $lang }}">
+<head>
+{{ partial "dm/head" (dict "page" . "title" $title "desc" $desc) }}
+</head>
+<body class="dm-page dm-pubs">
+<div class="dm-wrap">
+
+{{ partial "dm/masthead" (dict "page" . "home" false) }}
+
+<main>
+<header class="dm-ph">
+  <h1>{{ .Title }}</h1>
+  <p class="dm-ph__lede">{{ $n }} papers from {{ $y0 }} to {{ $y1 }}: {{ $nj }} journal articles and {{ $nc }} conference papers or abstracts.
+    {{- if $npre }} Work not yet published is under <a href="{{ "/preprints/" | relURL }}">preprints</a>.{{ end }}</p>
+</header>
+
+<section class="dm-sec dm-yrsec" aria-label="Papers per year">
+  <div class="dm-sh">
+    <h2><span class="dm-sh__fn">Figure 2</span>Papers per year</h2>
+    <span class="dm-yrsec__hint">
+      <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="#12161c"/></svg>Journal article</span>
+      <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.3" fill="#fff" stroke="#12161c" stroke-width="1.4"/></svg>Conference paper or abstract</span>
+    </span>
+  </div>
+  <div class="dm-plot dm-plot--wide">{{ partial "dm/years" (dict "pubs" $pubs "mode" "wide") }}</div>
+  <div class="dm-plot dm-plot--narrow">{{ partial "dm/years" (dict "pubs" $pubs "mode" "narrow") }}</div>
+</section>
+
+<div class="dm-cols">
+  <aside class="dm-rail" id="dm-filters" aria-label="Filter the list" hidden>
+    <div class="dm-rail__in">
+      <label class="dm-find">
+        <span class="dm-rail__h">Search</span>
+        <input type="search" id="dm-q" placeholder="Title, author or journal" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dm-filter" data-f="theme">
+        <h2 class="dm-rail__h" id="dm-f-theme">Research theme</h2>
+        <ul aria-labelledby="dm-f-theme">
+          <li><button type="button" data-v="" aria-pressed="true"><span>All themes</span><em>{{ $n }}</em></button></li>
+          {{- range $rows }}
+          <li><button type="button" data-v="{{ .key }}" aria-pressed="false"><span>{{ .label }}</span><em>{{ $s.Get (printf "k|%s" .key) | default 0 }}</em></button></li>
+          {{- end }}
+        </ul>
+      </div>
+      <div class="dm-filter" data-f="type">
+        <h2 class="dm-rail__h" id="dm-f-type">Type</h2>
+        <ul aria-labelledby="dm-f-type">
+          <li><button type="button" data-v="" aria-pressed="true"><span>All types</span><em>{{ $n }}</em></button></li>
+          <li><button type="button" data-v="journal" aria-pressed="false"><span>Journal articles</span><em>{{ $nj }}</em></button></li>
+          <li><button type="button" data-v="conf" aria-pressed="false"><span>Conference papers</span><em>{{ $nc }}</em></button></li>
+        </ul>
+      </div>
+      <p class="dm-count"><span id="dm-count" aria-live="polite">{{ $n }} papers</span><button type="button" id="dm-clear" hidden>Clear the filter</button></p>
+    </div>
+  </aside>
+
+  <div class="dm-main" id="dm-list">
+    {{- $cur := 0 -}}
+    {{- range $i, $p := $pubs -}}
+      {{- $y := $p.Date.Year -}}
+      {{- $m := partial "dm/paper-meta" $p -}}
+      {{- if ne $y $cur -}}
+        {{- if $cur }}
+      </ol>
+    </section>
+        {{- end }}
+    <section class="dm-year" id="y{{ $y }}">
+      <h2><span>{{ $y }}</span><em>{{ $s.Get (printf "y|%d" $y) }}</em></h2>
+      <ol>
+        {{- $cur = $y -}}
+      {{- end }}
+        <li class="dm-pub" id="p{{ $i }}" data-k="{{ $m.theme }}" data-c="{{ cond $m.conf "conf" "journal" }}">
+          <svg class="dm-pub__dot" width="10" height="10" aria-hidden="true">{{ if $m.conf }}<circle cx="5" cy="5" r="3.6" fill="#fff" stroke="#12161c" stroke-width="1.4"/>{{ else }}<circle cx="5" cy="5" r="4.3" fill="#12161c"/>{{ end }}</svg>
+          <div class="dm-pub__main">
+            {{- /* `link_disabled: true` marks a paper whose page is not public yet. */}}
+            {{ if $p.Params.link_disabled }}<span class="dm-pub__title">{{ $p.Title }}</span>{{ else }}<a class="dm-pub__title" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ end }}
+            <p class="dm-pub__who">
+              {{- range $j, $a := $p.Params.authors -}}
+                {{- if $j }}, {{ end -}}
+                {{- if eq $a "admin" }}<b>{{ $me }}</b>{{ else }}{{ $a }}{{ end -}}
+              {{- end -}}
+            </p>
+            <p class="dm-pub__where">
+              {{- with $p.Params.publication }}<span class="dm-pub__venue">{{ . | markdownify }}</span>{{ end -}}
+              {{- with $p.Params.status }}<span class="dm-pub__status">{{ . }}</span>{{ end -}}
+              <span class="dm-pub__meta">{{ $p.Date.Format "Jan 2006" }} · {{ $m.label }}{{ if $m.conf }} · Conference{{ end }}</span>
+            </p>
+          </div>
+          <p class="dm-pub__links">
+            {{- with $p.Params.doi }}{{ $doi := . }}{{ if not (hasPrefix . "http") }}{{ $doi = printf "https://doi.org/%s" . }}{{ end }}<a href="{{ $doi }}" rel="noopener">DOI</a>{{ end -}}
+            {{- with $p.Params.url_pdf }}<a href="{{ . | relURL }}" rel="noopener">PDF</a>{{ end -}}
+            {{- with $p.Params.url_source }}<a href="{{ . }}" rel="noopener">{{ if in . "pubmed" }}PubMed{{ else }}Source{{ end }}</a>{{ end -}}
+            {{- with $p.Resources.GetMatch "*.bib" }}<a href="{{ .RelPermalink }}">BibTeX</a>{{ end -}}
+          </p>
+        </li>
+    {{- end }}
+    {{- if $cur }}
+      </ol>
+    </section>
+    {{- end }}
+    <p class="dm-none" id="dm-none" hidden>No paper matches this filter.</p>
+  </div>
+</div>
+</main>
+
+{{ partial "dm/footer" . }}
+</div>
+
+<script>
+(function () {
+  var items = [].slice.call(document.querySelectorAll(".dm-pub"));
+  var rail = document.getElementById("dm-filters");
+  if (!items.length || !rail) return;
+  rail.hidden = false;
+
+  var text = items.map(function (li) { return li.textContent.toLowerCase(); });
+  var years = [].slice.call(document.querySelectorAll(".dm-year"));
+  var dots = [].slice.call(document.querySelectorAll(".dm-yrs [data-i]"));
+  var groups = [].slice.call(rail.querySelectorAll(".dm-filter"));
+  var q = document.getElementById("dm-q");
+  var count = document.getElementById("dm-count");
+  var clear = document.getElementById("dm-clear");
+  var none = document.getElementById("dm-none");
+  var total = items.length;
+  var state = { theme: "", type: "", q: "" };
+
+  // A link can open the list already filtered: ?theme=gm&type=journal&q=bayes
+  try {
+    var given = new URLSearchParams(location.search);
+    Object.keys(state).forEach(function (k) { if (given.get(k)) state[k] = given.get(k); });
+  } catch (e) {}
+  q.value = state.q;
+
+  function apply() {
+    var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0, on = {};
+    items.forEach(function (li, i) {
+      var ok = (!state.theme || li.getAttribute("data-k") === state.theme) &&
+               (!state.type || li.getAttribute("data-c") === state.type) &&
+               words.every(function (w) { return text[i].indexOf(w) > -1; });
+      li.hidden = !ok;
+      if (ok) { shown += 1; on[li.id] = true; }
+    });
+    years.forEach(function (sec) {
+      var n = sec.querySelectorAll(".dm-pub:not([hidden])").length;
+      sec.hidden = !n;
+      sec.querySelector("h2 em").textContent = n;
+    });
+    dots.forEach(function (d) {
+      if (on["p" + d.getAttribute("data-i")]) d.classList.remove("off"); else d.classList.add("off");
+    });
+    groups.forEach(function (g) {
+      var v = state[g.getAttribute("data-f")];
+      [].forEach.call(g.querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false");
+      });
+    });
+    var filtered = !!(state.theme || state.type || state.q);
+    count.textContent = filtered ? shown + " of " + total + " papers" : total + " papers";
+    clear.hidden = !filtered;
+    none.hidden = shown > 0;
+    try {
+      var p = new URLSearchParams();
+      Object.keys(state).forEach(function (k) { if (state[k]) p.set(k, state[k]); });
+      var qs = p.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (e) {}
+  }
+
+  groups.forEach(function (g) {
+    g.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null;
+      if (!b) return;
+      state[g.getAttribute("data-f")] = b.getAttribute("data-v");
+      apply();
+    });
+  });
+  q.addEventListener("input", function () { state.q = q.value.trim(); apply(); });
+  clear.addEventListener("click", function () { state.theme = ""; state.type = ""; state.q = ""; q.value = ""; apply(); });
+  apply();
+})();
+</script>
+{{ partial "cookie_consent" . }}
+</body>
+</html>

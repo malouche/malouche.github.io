@@ -1,0 +1,77 @@
+// Parts shared by the publications and software pages: the page heading and
+// the frame of a narrow index column (the "rail") beside the main column.
+
+.dm-ph { padding: 46px 0 40px; }
+.dm-ph h1 {
+  margin: 0;
+  font-size: clamp(32px, 3.55vw, 47px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.028em;
+}
+.dm-ph__lede {
+  max-width: 62ch;
+  margin: 16px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  a { @include ruled-link; }
+}
+
+.dm-cols {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0 32px;
+  align-items: start;
+  padding: 12px 0 56px;
+  border-top: 2px solid var(--dm-ink);
+}
+.dm-rail { grid-column: 1 / 4; align-self: stretch; }
+.dm-rail__in { position: sticky; top: 0; padding-top: 16px; }
+.dm-main { grid-column: 4 / 13; min-width: 0; }
+
+// Small mono heading used in the rail.
+.dm-rail__h {
+  display: block;
+  margin: 0 0 4px;
+  font: 500 12px var(--dm-mono);
+  letter-spacing: 0.02em;
+  color: var(--dm-muted);
+}
+.dm-rail__note { margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: var(--dm-muted); }
+
+// A group in the main column: heading with a count, and a rule under it.
+// The heading stays at the top of the window while its group scrolls by.
+.dm-year, .dm-catgrp { scroll-margin-top: 4px; }
+.dm-year > h2, .dm-catgrp > h2 {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 10px 0 9px;
+  border-bottom: 1px solid var(--dm-ink);
+  background: var(--dm-paper);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  em { font: 400 12px var(--dm-mono); letter-spacing: 0; color: var(--dm-muted); }
+}
+.dm-catgrp > h2 { font-size: 20px; }
+// Space is below each group, so the first one shown always starts at the top,
+// whatever the filter hides above it.
+.dm-year { margin-bottom: 22px; }
+.dm-catgrp { margin-bottom: 36px; }
+.dm-year ol, .dm-catgrp ul { margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 900px) {
+  .dm-ph { padding: 30px 0 28px; }
+  .dm-ph__lede { font-size: 16.5px; }
+  .dm-cols { display: block; padding-bottom: 56px; }
+  .dm-rail__in { position: static; padding-top: 10px; }
+  .dm-rail { margin-bottom: 30px; }
+}

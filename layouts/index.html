@@ -13,15 +13,13 @@
     data/career.yaml                  the "Where" band of Figure 1
     config/_default/menus.yaml        the menu
 
-  Styles: assets/scss/dm/home.scss.
+  Styles: assets/scss/dm/site.scss.
 
   The sections of the old one-page home now have their own pages:
   content/preprints/, content/about/, content/software/, content/teaching/.
   What is left in content/home/ is no longer shown anywhere.
 */ -}}
 {{- $lang := site.LanguageCode | default "en-us" -}}
-{{- partial "functions/parse_theme" . -}}
-{{- .Scratch.Set "use_cdn" 1 -}}
 {{- $author := site.GetPage "authors/admin" -}}
 {{- $statement := .Params.statement | default "" -}}
 {{- $desc := .Params.description | default site.Params.description | default $statement -}}
@@ -32,37 +30,9 @@
 <!DOCTYPE html>
 <html lang="{{ $lang }}">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ $title }}</title>
-  <meta name="description" content="{{ $desc }}">
-  <meta name="author" content="{{ site.Title }}">
-  <meta name="theme-color" content="#8a1538">
-  <link rel="canonical" href="{{ .Permalink }}">
-  <link rel="alternate" hreflang="{{ $lang }}" href="{{ .Permalink }}">
-  {{ with .OutputFormats.Get "RSS" }}<link rel="alternate" href="{{ .RelPermalink }}" type="application/rss+xml" title="{{ site.Title }}">{{ end }}
-  {{ with site.Home.OutputFormats.Get "WebAppManifest" }}<link rel="manifest" href="{{ .RelPermalink }}">{{ end }}
-  <link rel="icon" type="image/png" href="{{ (partial "functions/get_icon" 32).RelPermalink }}">
-  <link rel="apple-touch-icon" type="image/png" href="{{ (partial "functions/get_icon" 180).RelPermalink }}">
-  <meta property="twitter:card" content="summary">
-  <meta property="og:site_name" content="{{ site.Title }}">
-  <meta property="og:url" content="{{ .Permalink }}">
-  <meta property="og:title" content="{{ $title }}">
-  <meta property="og:description" content="{{ $desc }}">
-  <meta property="og:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
-  <meta property="twitter:image" content="{{ (partial "functions/get_icon" 512).Permalink }}">
-  <meta property="og:locale" content="{{ $lang }}">
-  {{ partial "jsonld/main" (dict "page" . "summary" $desc) }}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  {{ with .Scratch.Get "google_fonts" }}<link rel="stylesheet" {{ printf "href=\"https://fonts.googleapis.com/css2?%s&display=swap\"" . | safeHTMLAttr }}>{{ end }}
-  {{- $css := resources.Get "scss/dm/home.scss" | toCSS (dict "targetPath" "css/dm-home.css" "outputStyle" "compressed") -}}
-  {{- if hugo.IsProduction }}{{ $css = $css | fingerprint "md5" }}{{ end }}
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
-  {{ partial "marketing/google_analytics" . }}
-  {{ if templates.Exists "wowchemycms/single.wowchemycms_config.yml" }}<script src="https://identity.netlify.com/v1/netlify-identity-widget.js" defer></script>{{ end }}
+{{ partial "dm/head" (dict "page" . "title" $title "desc" $desc) }}
 </head>
-<body class="dm-home">
+<body class="dm-page dm-home">
 <div class="dm-wrap">
 
 {{ partial "dm/masthead" (dict "page" . "home" true) }}
@@ -142,20 +112,13 @@
 </section>
 
 {{- /* Software index: every entry of content/Apps tagged `current`, grouped by tag.
-       The short name and the note come from the title ("Name — note" or
-       "Name: note"); `short_title` and `tagline` in the entry override them. */ -}}
+       Names, notes and groups: layouts/partials/dm/app-meta.html. */ -}}
 {{- $sw := newScratch -}}
 {{- $nsw := 0 -}}
 {{- range site.RegularPages.ByTitle -}}
-  {{- $tags := .Params.tags | default slice -}}
-  {{- if and (eq (lower .Section) "apps") (in $tags "current") -}}
-    {{- $g := "dash" -}}
-    {{- if in $tags "r-package" }}{{ $g = "r" }}
-    {{- else if in $tags "laboratory-tools" }}{{ $g = "lab" }}
-    {{- else if in $tags "revision" }}{{ $g = "rev" }}
-    {{- else if in $tags "statistics-teaching" }}{{ $g = "teach" }}{{ end -}}
-    {{- $sw.Add $g (slice .) -}}
-    {{- $nsw = add $nsw 1 -}}
+  {{- if eq (lower .Section) "apps" -}}
+    {{- $m := partial "dm/app-meta" . -}}
+    {{- if ne $m.group "old" }}{{ $sw.Add $m.group (slice .) }}{{ $nsw = add $nsw 1 }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- $groups := slice (dict "k" "teach" "t" "Teaching statistics") (dict "k" "lab" "t" "Laboratory tools") (dict "k" "r" "t" "R packages") (dict "k" "dash" "t" "Research dashboards") (dict "k" "rev" "t" "Course revision") }}
@@ -169,14 +132,10 @@
     {{- $grp := . }}
     {{- with $sw.Get .k }}
     <div class="dm-grp">
-      <h3>{{ $grp.t }} <em>{{ len . }}</em></h3>
+      <h3><a href="{{ "/software/" | relURL }}#g-{{ $grp.k }}">{{ $grp.t }}</a> <em>{{ len . }}</em></h3>
       <ul>
         {{- range . }}
-        {{- $name := .Title }}{{ $note := "" -}}
-        {{- $parts := split .Title " — " -}}
-        {{- if gt (len $parts) 1 }}{{ $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) " — " -}}
-        {{- else }}{{ $parts = split .Title ": " }}{{ if gt (len $parts) 1 }}{{ $name = index $parts 0 }}{{ $note = delimit (after 1 $parts) ": " }}{{ end }}{{ end -}}
-        {{- with .Params.short_title }}{{ $name = . }}{{ end }}{{ with .Params.tagline }}{{ $note = . }}{{ end -}}
+        {{- $m := partial "dm/app-meta" . }}{{ $name := $m.name }}{{ $note := $m.note -}}
         {{- $ext := .Params.external_link | default "" }}
         <li><a href="{{ $ext | default .RelPermalink }}"{{ if $ext }} target="_blank" rel="noopener"{{ end }}><span class="dm-grp__tx"><b>{{ $name }}</b>{{ with $note }}<span>{{ . }}</span>{{ end }}</span></a></li>
         {{- end }}
@@ -229,7 +188,7 @@
   if (!read) return;
   var m = read.querySelector(".dm-read__m"), t = read.querySelector(".dm-read__t");
   var m0 = m.textContent, t0 = t.textContent;
-  document.querySelectorAll(".dm-fig--wide a").forEach(function (a) {
+  document.querySelectorAll(".dm-fig--wide a[data-t]").forEach(function (a) {
     function on() { read.classList.remove("is-idle"); m.textContent = a.dataset.m; t.textContent = a.dataset.t; }
     function off() { read.classList.add("is-idle"); m.textContent = m0; t.textContent = t0; }
     a.addEventListener("mouseenter", on); a.addEventListener("focus", on);

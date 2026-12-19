@@ -9,6 +9,7 @@
 
   Input: dict "mode" "wide" (default; desktop, every dot is a link)
                      "narrow" (phones; labels above each row, dots are not links)
+  A row label is a link to the publications page, filtered to that theme.
   Written for Hugo 0.91.2 (no math.Max, so limits are tested with `if`).
 */ -}}
 {{- $wide := ne (.mode | default "wide") "narrow" -}}
@@ -87,7 +88,7 @@
   {{- $n := $s.Get (printf "n|%s" $key) | default 0 -}}
   {{- $ly := sub $base 7.0 }}{{ if not $wide }}{{ $ly = add $rtop 16.0 }}{{ end }}
 {{ if lt $i $last }}<line class="g" x1="0" y1="{{ printf "%.0f" $base }}" x2="{{ printf "%.0f" $W }}" y2="{{ printf "%.0f" $base }}"/>{{ end }}
-<text class="rl" x="0" y="{{ printf "%.0f" $ly }}">{{ $row.label }}</text>
+{{ if ne $key "other" }}<a class="rla" href="{{ "/publication/" | relURL }}?theme={{ $key }}"><text class="rl" x="0" y="{{ printf "%.0f" $ly }}">{{ $row.label }}</text></a>{{ else }}<text class="rl" x="0" y="{{ printf "%.0f" $ly }}">{{ $row.label }}</text>{{ end }}
 <text class="rc" x="{{ printf "%.0f" $W }}" y="{{ printf "%.0f" $ly }}" text-anchor="end">{{ $n }}</text>
   {{- range $y := seq $y0 $y1 -}}
     {{- with $s.Get (printf "c|%s|%d" $key $y) -}}
