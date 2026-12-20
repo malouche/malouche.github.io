@@ -65,7 +65,7 @@
 
 <section id="research" class="dm-sec">
   <div class="dm-sh">
-    <h2><span class="dm-sh__fn">Figure 1</span>{{ len $pubs }} papers, {{ (index $pubs.Reverse 0).Date.Year }} to {{ (index $pubs 0).Date.Year }}</h2>
+    <h2>{{ len $pubs }} papers, {{ (index $pubs.Reverse 0).Date.Year }} to {{ (index $pubs 0).Date.Year }}</h2>
     <a href="{{ "/publication/" | relURL }}">All publications</a>
   </div>
   <div class="dm-plot dm-plot--wide">{{ partial "dm/figure" (dict "mode" "wide") }}</div>
@@ -75,6 +75,7 @@
     <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="#12161c"/></svg>Journal article</span>
     <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.3" fill="#fff" stroke="#12161c" stroke-width="1.4"/></svg>Conference paper or abstract</span><br>
     Each row is a research theme, ordered by the year of its first paper. One dot is one paper.
+    <span class="dm-cap__wide">Under the axis, the outlined years at Yale were consulting between two stays.</span>
   </p>
 </section>
 

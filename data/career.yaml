@@ -4,48 +4,83 @@
 # Years can carry a fraction: 2021.5 is the middle of 2021, 2022.6 is August 2022.
 #   at:          one moment (drawn as a small square)
 #   from / to:   a period (drawn as a bar); leave `to` out for the current post
-#   lane:        0 is the main row; 1 and 2 are the rows for visiting posts
-#   tone:        accent (current post), mid (darker grey); default is light grey
-#   label_side:  left, right or below, when the label does not fit in the bar
-#   short:       label used on phones; a post with no `short` is not labelled there
+#   light:       [from, to] inside a period, drawn as an outline instead of a
+#                filled bar: a looser tie, such as consulting between two stays.
+#                The label then sits inside the outline.
+#   lane:        0 is the main row, one post after another; 1 and 2 are the rows
+#                for visits made while holding a main post
+#   tone:        accent (current post), mid (darker grey: abroad); default is light grey
+#   label_side:  where the label goes when it does not fit at the start of the
+#                bar: left or right of it, below it, or center (inside, centred)
+#   note:        the full wording, shown when the pointer rests on the post
+#   short:       label used on phones; a post with no `short` is not labelled there.
+#                Phones draw the main row only, and there is no room to label
+#                both the PhD and Sousse: the PhD square sits under the 1997 tick.
 
 posts:
-  - label: "PhD, Toulouse"
-    short: "PhD"
+  - label: "PhD, Toulouse · 1997"
+    note: "Doctorate in Statistics, Paul Sabatier University, Toulouse, October 1997"
     at: 1997.8
     lane: 0
+    label_side: left
+
+  - label: "Sousse · 1998–2002"
+    short: "Sousse"
+    note: "Assistant Professor, University of Sousse, 1998–2002"
+    from: 1998
+    to: 2002
+    lane: 0
+    label_side: center
+
+  - label: "York, Toronto · 2002–2003"
+    note: "Visiting Assistant Professor, York University, Toronto, 2002–2003"
+    from: 2002
+    to: 2003
+    lane: 0
+    tone: mid
+    label_side: below
 
   - label: "University of Carthage, Tunis · 2003–2021"
     short: "Carthage, Tunis"
+    note: "University of Carthage, Tunis: Assistant Professor (2003–2011), Associate Professor (2011–2018), Professor (2018–2021)"
     from: 2003
     to: 2021.5
     lane: 0
 
   - label: "Cairo · 2021–2022"
+    note: "Professor of Statistics, The American University in Cairo, July 2021 to July 2022"
     from: 2021.5
     to: 2022.58
     lane: 0
     tone: mid
-    label_side: below
+    label_side: left
 
   - label: "Qatar University"
     short: "Qatar University"
+    note: "Professor of Statistics, Qatar University, since August 2022"
     from: 2022.6
     lane: 0
     tone: accent
 
   - label: "Stanford, Fulbright · 2011"
+    note: "Visiting Fulbright Scholar, Stanford University, 2011"
     at: 2011.5
     lane: 1
     label_side: left
 
+  # Two stays, with consulting from Tunis in between.
   - label: "Yale · 2014–2019"
+    note: "Yale University: Visiting Associate Professor (2014), consulting with Yale scholars (2015–2018), Associate Research Scholar (2019)"
     from: 2014
     to: 2020
+    light: [2015, 2019]
     lane: 1
+    tone: mid
 
   - label: "Michigan, Fulbright · 2016–2017"
+    note: "Visiting Fulbright Scholar, University of Michigan, 2016–2017"
     from: 2016.6
     to: 2017.5
     lane: 2
+    tone: mid
     label_side: right

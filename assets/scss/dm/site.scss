@@ -80,13 +80,6 @@ body.dm-page {
   h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
   a { @include ruled-link; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
 }
-.dm-sh__fn {
-  margin-right: 12px;
-  font: 500 12px var(--dm-mono);
-  letter-spacing: 0.02em;
-  color: var(--dm-accent);
-  vertical-align: 2px;
-}
 .dm-sh__more { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 
 // ------------------------------------------------------------- figure 1
@@ -107,6 +100,11 @@ body.dm-page {
 .dm-fig .wb { fill: var(--dm-band); }
 .dm-fig .wb--mid { fill: var(--dm-band-mid); }
 .dm-fig .wb--accent { fill: var(--dm-accent); }
+// An outlined stretch inside a bar: a looser tie, such as consulting.
+.dm-fig .wo { fill: var(--dm-paper); stroke: var(--dm-band); stroke-width: 1; }
+.dm-fig .wo--mid { stroke: var(--dm-band-mid); }
+// The tick that ties a label set below a short bar to that bar.
+.dm-fig .wk { stroke: var(--dm-band-mid); stroke-width: 1; }
 .dm-fig .wm { fill: var(--dm-ink); }
 .dm-fig .wt { font-size: 11.5px; fill: var(--dm-ink); }
 .dm-fig .wt--on { font-weight: 600; fill: #fff; }
@@ -237,6 +235,8 @@ a.dm-papers__title:hover { color: var(--dm-accent); text-decoration: underline; 
   .dm-soft { column-count: 1; }
   .dm-cap__k { display: block; }
   .dm-cap br { display: none; }
+  // The phone figure draws the main row of posts only, so no Yale to explain.
+  .dm-cap__wide { display: none; }
 }
 
 @import "page";

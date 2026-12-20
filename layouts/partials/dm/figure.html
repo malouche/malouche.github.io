@@ -136,8 +136,10 @@
   {{- $wy := add $axis 40.0 }}
 <text class="wl" x="0" y="{{ printf "%.0f" (add $wy 14.0) }}">Where</text>
   {{- range $posts -}}
+    {{- $post := . -}}
     {{- $yy := add $wy (mul (float (.lane | default 0)) 25.0) -}}
-    {{- $side := .label_side | default "" -}}
+    {{- $side := .label_side | default "" }}
+<g>{{ with .note }}<title>{{ . }}</title>{{ end }}
     {{- if isset . "at" -}}
       {{- $x := add $x0 (mul (sub (float .at) (float $y0)) $slot) }}
 <rect class="wm" x="{{ printf "%.1f" (sub $x 3.0) }}" y="{{ printf "%.0f" (add $yy 7.0) }}" width="6" height="6"/>
@@ -150,16 +152,33 @@
       {{- $xa := add (add $x0 (mul (sub (float .from) (float $y0)) $slot)) 1.0 -}}
       {{- $xb := $x1 -}}
       {{- if isset . "to" }}{{ $xb = sub (add $x0 (mul (sub (float .to) (float $y0)) $slot)) 1.0 }}{{ end -}}
-      {{- $tone := .tone | default "" }}
-<rect class="wb{{ with $tone }} wb--{{ . }}{{ end }}" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" $yy }}" width="{{ printf "%.1f" (sub $xb $xa) }}" height="20"/>
-      {{- if eq $side "right" }}
-<text class="wt" x="{{ printf "%.1f" (add $xb 7.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
-      {{- else if eq $side "below" }}
-<text class="wt" x="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y="{{ printf "%.0f" (add $yy 39.0) }}" text-anchor="middle">{{ .label }}</text>
+      {{- $tone := .tone | default "" -}}
+      {{- $cls := "wb" }}{{ with $tone }}{{ $cls = printf "wb wb--%s" . }}{{ end -}}
+      {{- if isset . "light" -}}
+        {{- /* A stay, a looser tie drawn as an outline, a second stay. */ -}}
+        {{- $la := add $x0 (mul (sub (float (index .light 0)) (float $y0)) $slot) -}}
+        {{- $lb := add $x0 (mul (sub (float (index .light 1)) (float $y0)) $slot) }}
+<rect class="{{ $cls }}" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" $yy }}" width="{{ printf "%.1f" (sub $la $xa) }}" height="20"/>
+<rect class="wo{{ with $tone }} wo--{{ . }}{{ end }}" x="{{ printf "%.1f" (sub $la 0.5) }}" y="{{ printf "%.1f" (add $yy 0.5) }}" width="{{ printf "%.1f" (add (sub $lb $la) 1.0) }}" height="19"/>
+<rect class="{{ $cls }}" x="{{ printf "%.1f" $lb }}" y="{{ printf "%.0f" $yy }}" width="{{ printf "%.1f" (sub $xb $lb) }}" height="20"/>
+<text class="wt" x="{{ printf "%.1f" (div (add $la $lb) 2.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}" text-anchor="middle">{{ .label }}</text>
       {{- else }}
+<rect class="{{ $cls }}" x="{{ printf "%.1f" $xa }}" y="{{ printf "%.0f" $yy }}" width="{{ printf "%.1f" (sub $xb $xa) }}" height="20"/>
+        {{- if eq $side "right" }}
+<text class="wt" x="{{ printf "%.1f" (add $xb 7.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
+        {{- else if eq $side "left" }}
+<text class="wt" x="{{ printf "%.1f" (sub $xa 7.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}" text-anchor="end">{{ .label }}</text>
+        {{- else if eq $side "below" }}
+<line class="wk" x1="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y1="{{ printf "%.0f" (add $yy 20.0) }}" x2="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y2="{{ printf "%.0f" (add $yy 27.0) }}"/>
+<text class="wt" x="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y="{{ printf "%.0f" (add $yy 39.0) }}" text-anchor="middle">{{ .label }}</text>
+        {{- else if eq $side "center" }}
+<text class="wt" x="{{ printf "%.1f" (div (add $xa $xb) 2.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}" text-anchor="middle">{{ .label }}</text>
+        {{- else }}
 <text class="wt{{ if eq $tone "accent" }} wt--on{{ end }}" x="{{ printf "%.1f" (add $xa 8.0) }}" y="{{ printf "%.0f" (add $yy 14.0) }}">{{ .label }}</text>
+        {{- end -}}
       {{- end -}}
-    {{- end -}}
+    {{- end }}
+</g>
   {{- end -}}
 {{- else -}}
   {{- $wy := add $axis 32.0 -}}
