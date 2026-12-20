@@ -46,8 +46,15 @@
   {{- if hasPrefix $id "10." }}{{ $doiID = $id }}{{ $doiURL = printf "https://doi.org/%s" $id -}}
   {{- else if hasPrefix $id "http" }}{{ $doiURL = $id }}{{ end -}}
 {{- end -}}
-{{- $names := slice }}{{ range .Params.authors }}{{ $names = $names | append (cond (eq . "admin") $me .) }}{{ end -}}
+{{- /* The authors as one phrase for the reference. An entry such as "et al"
+       or "and others" is not a name: it ends the list as ", et al." */ -}}
+{{- $names := slice }}{{ $rest := false -}}
+{{- range .Params.authors -}}
+  {{- if findRE "(?i)^(and +)?(et +al\\.?|others)$" . }}{{ $rest = true -}}
+  {{- else }}{{ $names = $names | append (cond (eq . "admin") $me .) }}{{ end -}}
+{{- end -}}
 {{- $who := delimit $names ", " " and " -}}
+{{- if $rest }}{{ $who = printf "%s, et al." (delimit $names ", ") }}{{ end -}}
 {{- $venue := .Params.publication | default "" -}}
 {{- $bib := .Resources.GetMatch "*.bib" -}}
 {{- /* Keywords: the tags, when there are several. A single tag is an old

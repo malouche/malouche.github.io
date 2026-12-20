@@ -12,6 +12,6 @@ publication_short: ""
 publication_types:
 - "2"
 publishDate: "2021-10-29T00:00:00Z"
-title: Impact of contact tracing, respect of isolation, and lockdown in reducing the number of cases infected with COVID-19. Case study, Tunisia's response from March 22 to May 4, 2020
+title: "Impact of contact tracing, respect of isolation, and lockdown in reducing the number of cases infected with COVID-19. Case study: Tunisia's response from March 22 to May 4, 2020"
 ---
 
