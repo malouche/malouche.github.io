@@ -1,10 +1,13 @@
 {{- /*
-  What the publications page needs to know about one paper.
+  What the publications pages need to know about one paper.
 
   Input:  a publication page.
   Output: dict "theme" <key in data/research_themes.yaml, or "other">
                "label" <name of that theme>
                "conf"  <true for a conference paper or abstract>
+               "type"  <"Journal article", "Conference paper" or "Conference abstract">
+               "when"  <"Sep 2026"; the year alone when the entry is dated
+                        1 January, which stands for "month not recorded">
 
   The same rules place the dots of Figure 1 (layouts/partials/dm/figure.html):
   the theme is `research_theme` in the paper's own index.md if set, otherwise
@@ -20,4 +23,8 @@
 {{- $types := .Params.publication_types | default slice -}}
 {{- $tags := .Params.tags | default slice -}}
 {{- $conf := or (in $types "1") (in $tags "Conference proceedings") (in $tags "Congress abstract") -}}
-{{- return (dict "theme" $key "label" $label "conf" $conf) -}}
+{{- $type := "Journal article" -}}
+{{- if $conf }}{{ $type = cond (in $tags "Congress abstract") "Conference abstract" "Conference paper" }}{{ end -}}
+{{- $when := .Date.Format "Jan 2006" -}}
+{{- if eq (.Date.Format "0102") "0101" }}{{ $when = .Date.Format "2006" }}{{ end -}}
+{{- return (dict "theme" $key "label" $label "conf" $conf "type" $type "when" $when) -}}

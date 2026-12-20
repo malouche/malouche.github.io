@@ -1,0 +1,222 @@
+{{- /*
+  The page of one paper (/publication/<paper>/).
+
+  A stand-alone page, like the home page: no Wowchemy base template.
+  It reads content/publication/<paper>/index.md:
+    title, authors, date, publication, status, publication_types, tags,
+    doi, url_pdf, url_source, abstract, and any text below the front matter;
+  content/publication/<paper>/*.bib, shown as BibTeX when present;
+  and data/research_themes.yaml for the theme (see dm/paper-meta.html).
+
+  Below the paper: the papers-per-year figure with this paper marked among
+  those of its theme, the papers of that theme closest to it in time, and
+  the next newer and older paper of the whole list.
+
+  Styles: assets/scss/dm/_page.scss, _publications.scss and _paper.scss.
+*/ -}}
+{{- $lang := site.LanguageCode | default "en-us" -}}
+{{- $pubs := (where site.RegularPages "Section" "publication").ByDate.Reverse -}}
+{{- $list := "/publication/" | relURL -}}
+{{- $me := site.Title }}{{ with site.GetPage "authors/admin" }}{{ $me = .Title }}{{ end -}}
+{{- $m := partial "dm/paper-meta" . -}}
+{{- $self := .RelPermalink -}}
+
+{{- /* Where this paper is in the list, and the other papers of its theme. */ -}}
+{{- $at := -1 }}{{ $near := slice }}{{ $t0 := .Date.Unix -}}
+{{- range $i, $p := $pubs -}}
+  {{- if eq $p.RelPermalink $self -}}
+    {{- $at = $i -}}
+  {{- else if eq (partial "dm/paper-meta" $p).theme $m.theme -}}
+    {{- $d := sub $p.Date.Unix $t0 }}{{ if lt $d 0 }}{{ $d = mul $d -1 }}{{ end -}}
+    {{- $near = $near | append (dict "d" $d "t" $p.Date.Unix "p" $p) -}}
+  {{- end -}}
+{{- end -}}
+{{- $nTheme := add (len $near) 1 -}}
+{{- $more := slice }}{{ if $near }}{{ $more = sort (first 5 (sort $near "d")) "t" "desc" }}{{ end -}}
+{{- $newer := false }}{{ $older := false -}}
+{{- if gt $at 0 }}{{ $newer = index $pubs (sub $at 1) }}{{ end -}}
+{{- if and (ge $at 0) (lt (add $at 1) (len $pubs)) }}{{ $older = index $pubs (add $at 1) }}{{ end -}}
+
+{{- /* Links, and the reference as one line of text. */ -}}
+{{- /* `doi` normally holds a DOI, with or without https://doi.org/ in front.
+       Where it holds another address, that address is used as the link. */ -}}
+{{- $doiID := "" }}{{ $doiURL := "" -}}
+{{- with .Params.doi -}}
+  {{- $id := replaceRE "^https?://(dx\\.)?doi\\.org/" "" . -}}
+  {{- if hasPrefix $id "10." }}{{ $doiID = $id }}{{ $doiURL = printf "https://doi.org/%s" $id -}}
+  {{- else if hasPrefix $id "http" }}{{ $doiURL = $id }}{{ end -}}
+{{- end -}}
+{{- $names := slice }}{{ range .Params.authors }}{{ $names = $names | append (cond (eq . "admin") $me .) }}{{ end -}}
+{{- $who := delimit $names ", " " and " -}}
+{{- $venue := .Params.publication | default "" -}}
+{{- $bib := .Resources.GetMatch "*.bib" -}}
+{{- /* Keywords: the tags, when there are several. A single tag is an old
+       category, which the theme replaces; two tags only say the type. */ -}}
+{{- $keys := slice -}}
+{{- range .Params.tags }}{{ if not (in (slice "Conference proceedings" "Congress abstract") .) }}{{ $keys = $keys | append . }}{{ end }}{{ end -}}
+{{- if lt (len $keys) 2 }}{{ $keys = slice }}{{ end -}}
+
+{{- $title := printf "%s | %s" .Title site.Title -}}
+{{- $desc := "" -}}
+{{- with .Params.abstract }}{{ $desc = . | markdownify | plainify | htmlUnescape | truncate 160 }}{{ end -}}
+{{- if not $desc }}{{ $desc = printf "%s (%d). %s" $who .Date.Year ($venue | markdownify | plainify | htmlUnescape) }}{{ end -}}
+<!DOCTYPE html>
+<html lang="{{ $lang }}">
+<head>
+{{ partial "dm/head" (dict "page" . "title" $title "desc" $desc) }}
+</head>
+<body class="dm-page dm-paper">
+<div class="dm-wrap">
+
+{{ partial "dm/masthead" (dict "page" . "home" false) }}
+
+<main>
+<article>
+<header class="dm-ph dm-ph--paper">
+  <h1>{{ .Title }}</h1>
+  <p class="dm-paper__who">
+    {{- range $j, $a := .Params.authors -}}
+      {{- if $j }}, {{ end -}}
+      {{- if eq $a "admin" }}<b>{{ $me }}</b>{{ else }}{{ $a }}{{ end -}}
+    {{- end -}}
+  </p>
+  <p class="dm-paper__where">
+    {{- with $venue }}<span class="dm-paper__venue">{{ . | markdownify }}</span>{{ end -}}
+    {{- with .Params.status }}<span class="dm-pub__status">{{ . }}</span>{{ end -}}
+  </p>
+  {{- if or $doiURL .Params.url_pdf .Params.url_source }}
+  <p class="dm-paper__go">
+    {{- with $doiURL }}<a href="{{ . }}" rel="noopener">Read the article<span aria-hidden="true"> &#8599;</span></a>{{ end -}}
+    {{- with .Params.url_pdf }}<a href="{{ . | relURL }}" rel="noopener">PDF</a>{{ end -}}
+    {{- with .Params.url_source }}<a href="{{ . }}" rel="noopener">{{ if in . "pubmed" }}PubMed{{ else if $doiURL }}Other source{{ else }}Read the article{{ end }}{{ if not (in . "pubmed") }}<span aria-hidden="true"> &#8599;</span>{{ end }}</a>{{ end -}}
+  </p>
+  {{- end }}
+</header>
+
+<div class="dm-cols">
+  <aside class="dm-rail" aria-label="About this paper">
+    <div class="dm-rail__in">
+      <dl class="dm-facts">
+        <div><dt>Published</dt><dd>{{ $m.when }}</dd></div>
+        <div><dt>Type</dt><dd>{{ $m.type }}</dd></div>
+        <div><dt>Research theme</dt><dd>{{ if ne $m.theme "other" }}<a href="{{ $list }}?theme={{ $m.theme }}">{{ $m.label }}</a>{{ else }}{{ $m.label }}{{ end }}</dd></div>
+        {{- with $doiID }}
+        <div><dt>DOI</dt><dd class="dm-facts__doi"><a href="{{ $doiURL }}" rel="noopener">{{ . }}</a></dd></div>
+        {{- end }}
+        {{- with $keys }}
+        <div><dt>Keywords</dt><dd>{{ delimit . ", " }}</dd></div>
+        {{- end }}
+      </dl>
+      <p class="dm-paper__back"><a href="{{ $list }}"><span aria-hidden="true">&#8592; </span>All publications</a></p>
+    </div>
+  </aside>
+
+  <div class="dm-main">
+    {{- with .Params.abstract }}
+    {{- $abs := . | markdownify }}
+    <section class="dm-part dm-abs">
+      <h2>Abstract</h2>
+      {{ if hasPrefix (trim $abs " \n") "<" }}{{ $abs }}{{ else }}<p>{{ $abs }}</p>{{ end }}
+    </section>
+    {{- end }}
+    {{- with .Content }}
+    <section class="dm-part dm-abs">{{ . }}</section>
+    {{- end }}
+
+    <section class="dm-part dm-cite">
+      <h2>Cite this paper</h2>
+      <p class="dm-cite__ref" id="dm-ref">
+        {{- $who }} ({{ .Date.Year }}). {{ .Title }}{{ if not (findRE "[.?!]$" .Title) }}.{{ end }}
+        {{- with $venue }} {{ . | markdownify }}{{ if not (findRE "\\.$" .) }}.{{ end }}{{ end -}}
+        {{- with .Params.status }} {{ . }}.{{ end -}}
+        {{- with $doiURL }} {{ . }}{{ end -}}
+      </p>
+      <p class="dm-cite__do"><button type="button" data-copy="dm-ref" hidden>Copy the reference</button></p>
+      {{- with $bib }}
+      <pre class="dm-cite__bib" id="dm-bib" tabindex="0">{{ .Content }}</pre>
+      <p class="dm-cite__do"><button type="button" data-copy="dm-bib" hidden>Copy BibTeX</button><a href="{{ .RelPermalink }}" download>Download .bib</a></p>
+      {{- end }}
+    </section>
+  </div>
+</div>
+</article>
+
+<section class="dm-sec dm-yrsec dm-ctx" aria-label="This paper among the others">
+  <div class="dm-sh">
+    <h2><span class="dm-sh__fn">Figure 2</span>{{ $m.label }}, {{ $nTheme }} {{ cond (eq $nTheme 1) "paper" "papers" }}</h2>
+    <span class="dm-yrsec__hint">
+      <span class="dm-cap__k"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="#8a1538"/></svg>This paper</span>
+      <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="#12161c"/></svg>Same theme</span>
+      <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="4" fill="#12161c" opacity="0.16"/></svg>Other themes</span>
+      <span class="dm-cap__k"><svg width="9" height="9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.3" fill="#fff" stroke="#12161c" stroke-width="1.4"/></svg>Conference</span>
+    </span>
+  </div>
+  <div class="dm-plot dm-plot--wide">{{ partial "dm/years" (dict "pubs" $pubs "mode" "wide" "mark" $self "theme" $m.theme "base" $list) }}</div>
+  <div class="dm-plot dm-plot--narrow">{{ partial "dm/years" (dict "pubs" $pubs "mode" "narrow" "mark" $self "theme" $m.theme "base" $list) }}</div>
+
+  {{- with $more }}
+  <div class="dm-cols dm-cols--plain">
+    <div class="dm-rail">
+      <h2 class="dm-ctx__h">Closest in time on this theme</h2>
+      {{- if and (ne $m.theme "other") (gt $nTheme (add (len $more) 1)) }}
+      <p class="dm-ctx__all"><a href="{{ $list }}?theme={{ $m.theme }}">All {{ $nTheme }} papers on this theme</a></p>
+      {{- end }}
+    </div>
+    <ol class="dm-main dm-near">
+      {{- range . }}
+      {{- $p := .p }}{{ $pm := partial "dm/paper-meta" $p }}
+      <li class="dm-pub">
+        <svg class="dm-pub__dot" width="10" height="10" aria-hidden="true">{{ if $pm.conf }}<circle cx="5" cy="5" r="3.6" fill="#fff" stroke="#12161c" stroke-width="1.4"/>{{ else }}<circle cx="5" cy="5" r="4.3" fill="#12161c"/>{{ end }}</svg>
+        <div class="dm-pub__main">
+          <a class="dm-pub__title" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+          <p class="dm-pub__where">
+            {{- with $p.Params.publication }}<span class="dm-pub__venue">{{ . | markdownify }}</span>{{ end -}}
+            <span class="dm-pub__meta">{{ $pm.when }}</span>
+          </p>
+        </div>
+      </li>
+      {{- end }}
+    </ol>
+  </div>
+  {{- end }}
+</section>
+
+{{- if or $newer $older }}
+<nav class="dm-step" aria-label="Next papers in the list">
+  {{- with $newer }}
+  <a class="dm-step__a" href="{{ .RelPermalink }}" rel="next"><span class="dm-step__k"><span aria-hidden="true">&#8592; </span>Newer</span><span class="dm-step__t">{{ .Title }}</span></a>
+  {{- else }}<span></span>{{ end }}
+  {{- with $older }}
+  <a class="dm-step__a dm-step__a--older" href="{{ .RelPermalink }}" rel="prev"><span class="dm-step__k">Older<span aria-hidden="true"> &#8594;</span></span><span class="dm-step__t">{{ .Title }}</span></a>
+  {{- end }}
+</nav>
+{{- end }}
+</main>
+
+{{ partial "dm/footer" . }}
+</div>
+
+<script>
+(function () {
+  // "Copy" buttons: shown only when the browser can copy.
+  var buttons = [].slice.call(document.querySelectorAll("button[data-copy]"));
+  if (!buttons.length || !navigator.clipboard || !navigator.clipboard.writeText) return;
+  buttons.forEach(function (b) {
+    var src = document.getElementById(b.getAttribute("data-copy"));
+    if (!src) return;
+    var label = b.textContent;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var text = (src.innerText || src.textContent).replace(/\s+$/, "");
+      if (src.tagName !== "PRE") text = text.replace(/\s+/g, " ");
+      navigator.clipboard.writeText(text).then(function () {
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = label; }, 1600);
+      });
+    });
+  });
+})();
+</script>
+{{ partial "cookie_consent" . }}
+</body>
+</html>

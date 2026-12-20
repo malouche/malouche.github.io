@@ -1,5 +1,6 @@
 // Styles of the stand-alone pages: home (layouts/index.html), publications
-// (layouts/section/publication.html) and software (layouts/dm/software.html).
+// (layouts/section/publication.html), one paper (layouts/publication/single.html)
+// and software (layouts/dm/software.html).
 // Compiled on its own: these pages do not load the theme's stylesheet.
 // The parts for publications and software are imported at the end.
 @import "tokens";
@@ -240,4 +241,5 @@ a.dm-papers__title:hover { color: var(--dm-accent); text-decoration: underline; 
 
 @import "page";
 @import "publications";
+@import "paper";
 @import "software";

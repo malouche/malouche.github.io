@@ -1,0 +1,163 @@
+// The page of one paper (layouts/publication/single.html).
+// The frame (.dm-cols, .dm-rail, .dm-main) is in _page.scss and the rows of
+// the "closest in time" list (.dm-pub) are in _publications.scss.
+
+// ------------------------------------------------------------- heading
+.dm-ph--paper { padding: 44px 0 38px; }
+.dm-ph--paper h1 {
+  max-width: 30em;
+  font-size: clamp(24px, 2.75vw, 36px);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.dm-paper__who {
+  max-width: 80ch;
+  margin: 18px 0 0;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--dm-muted);
+  b { font-weight: 600; color: var(--dm-ink); }
+}
+.dm-paper__where { margin: 8px 0 0; font-size: 16.5px; line-height: 1.5; }
+.dm-paper__venue { margin-right: 14px; }
+.dm-paper__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 24px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  a { @include ruled-link; padding-bottom: 1px; }
+  a:first-child { font-weight: 700; }
+}
+
+// ------------------------------------------------------------- facts
+.dm-facts {
+  margin: 0;
+  div { padding: 9px 0 10px; border-bottom: 1px solid var(--dm-hair); }
+  div:first-child { padding-top: 0; }
+  dt { font: 500 12px var(--dm-mono); letter-spacing: 0.02em; color: var(--dm-muted); }
+  dd { margin: 3px 0 0; font-size: 14.5px; line-height: 1.4; font-weight: 500; }
+  dd a { @include ruled-link; }
+}
+.dm-facts__doi { font: 400 12.5px/1.5 var(--dm-mono) !important; overflow-wrap: anywhere; }
+.dm-paper__back {
+  margin: 20px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  a:hover { color: var(--dm-accent); }
+}
+
+// ------------------------------------------------------------- text
+.dm-part { margin-bottom: 40px; }
+.dm-part:last-child { margin-bottom: 0; }
+.dm-part > h2 {
+  margin: 0 0 16px;
+  padding: 10px 0 9px;
+  border-bottom: 1px solid var(--dm-ink);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.dm-abs p {
+  max-width: 41em;
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.62;
+}
+.dm-abs p:last-child { margin-bottom: 0; }
+.dm-abs a { @include ruled-link; }
+
+.dm-cite__ref {
+  max-width: 41em;
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.dm-cite__bib {
+  max-width: 100%;
+  margin: 26px 0 0;
+  padding: 14px 16px;
+  max-height: 26em;
+  overflow: auto;
+  border-left: 2px solid var(--dm-ink);
+  background: var(--dm-band);
+  font: 400 12.5px/1.6 var(--dm-mono);
+  // Long lines (some files carry the whole abstract) wrap instead of running off.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.dm-cite__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  &:empty { display: none; }
+  a { @include ruled-link; }
+  button {
+    margin: 0;
+    padding: 0 0 1px;
+    border: 0;
+    border-bottom: 1px solid var(--dm-ink);
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    color: var(--dm-ink);
+    cursor: pointer;
+    &:hover { color: var(--dm-accent); border-bottom-color: var(--dm-accent); }
+    &:focus-visible { outline: 2px solid var(--dm-accent); outline-offset: 3px; }
+  }
+}
+
+// ------------------------------------------------------------- in context
+// Figure 2 again, with this paper marked among those of its theme.
+.dm-ctx { padding-bottom: 40px; }
+// When the heading and the key do not fit on one line, the key goes below.
+.dm-ctx .dm-sh { flex-wrap: wrap; }
+.dm-ctx .dm-yrsec__hint .dm-cap__k:last-child { margin-right: 0; }
+.dm-yrs .d.me { fill: var(--dm-accent); stroke: var(--dm-paper); stroke-width: 1.2; paint-order: stroke; transform-box: fill-box; transform-origin: center; transform: scale(1.5); }
+.dm-yrs .d.o.me { fill: var(--dm-paper); stroke: var(--dm-accent); stroke-width: 1.6; paint-order: normal; }
+.dm-cols--plain { margin-top: 30px; padding: 0; border-top: 1px solid var(--dm-ink); }
+.dm-cols--plain .dm-rail { padding-top: 14px; }
+.dm-ctx__h { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.dm-ctx__all { margin: 10px 0 0; font-size: 14px; font-weight: 500; a { @include ruled-link; } }
+.dm-near { margin: 0; padding: 0; list-style: none; }
+.dm-near .dm-pub { grid-template-columns: 10px 1fr; }
+.dm-near .dm-pub__title { font-size: 16px; }
+
+// ------------------------------------------------------------- newer, older
+.dm-step {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 32px;
+  padding: 18px 0 64px;
+  border-top: 2px solid var(--dm-ink);
+}
+.dm-step__a { display: block; max-width: 46ch; }
+.dm-step__a--older { justify-self: end; text-align: right; }
+.dm-step__k { display: block; font: 500 12px var(--dm-mono); letter-spacing: 0.02em; color: var(--dm-muted); }
+.dm-step__t { display: block; margin-top: 5px; font-size: 15.5px; line-height: 1.35; font-weight: 600; }
+.dm-step__a:hover .dm-step__t { color: var(--dm-accent); }
+
+@media (max-width: 900px) {
+  .dm-ph--paper { padding: 28px 0 28px; }
+  .dm-paper__who, .dm-paper__where { font-size: 15.5px; }
+  // The facts sit in two columns above the text.
+  .dm-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .dm-facts div:first-child { padding-top: 9px; }
+  .dm-paper__back { display: none; }
+  .dm-cols--plain { margin-top: 24px; }
+  .dm-cols--plain .dm-rail { margin-bottom: 6px; }
+}
+@media (max-width: 560px) {
+  .dm-abs p { font-size: 16px; }
+  .dm-step { grid-template-columns: 1fr; gap: 18px; padding-bottom: 48px; }
+  .dm-step__a--older { justify-self: start; text-align: left; }
+}

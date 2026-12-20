@@ -123,11 +123,12 @@
             <p class="dm-pub__where">
               {{- with $p.Params.publication }}<span class="dm-pub__venue">{{ . | markdownify }}</span>{{ end -}}
               {{- with $p.Params.status }}<span class="dm-pub__status">{{ . }}</span>{{ end -}}
-              <span class="dm-pub__meta">{{ $p.Date.Format "Jan 2006" }} · {{ $m.label }}{{ if $m.conf }} · Conference{{ end }}</span>
+              <span class="dm-pub__meta">{{ $m.when }} · {{ $m.label }}{{ if $m.conf }} · Conference{{ end }}</span>
             </p>
           </div>
           <p class="dm-pub__links">
-            {{- with $p.Params.doi }}{{ $doi := . }}{{ if not (hasPrefix . "http") }}{{ $doi = printf "https://doi.org/%s" . }}{{ end }}<a href="{{ $doi }}" rel="noopener">DOI</a>{{ end -}}
+            {{- /* `doi` holds a DOI, or now and then the article's address. */ -}}
+            {{- with $p.Params.doi }}{{ $doi := . }}{{ if not (hasPrefix . "http") }}{{ $doi = printf "https://doi.org/%s" . }}{{ end }}<a href="{{ $doi }}" rel="noopener">{{ if in $doi "doi.org/" }}DOI{{ else }}Article{{ end }}</a>{{ end -}}
             {{- with $p.Params.url_pdf }}<a href="{{ . | relURL }}" rel="noopener">PDF</a>{{ end -}}
             {{- with $p.Params.url_source }}<a href="{{ . }}" rel="noopener">{{ if in . "pubmed" }}PubMed{{ else }}Source{{ end }}</a>{{ end -}}
             {{- with $p.Resources.GetMatch "*.bib" }}<a href="{{ .RelPermalink }}">BibTeX</a>{{ end -}}

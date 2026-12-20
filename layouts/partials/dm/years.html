@@ -7,10 +7,16 @@
               "mode" "wide" (default) or "narrow" (phones)
   A dot carries data-i, the position of its paper in "pubs"; the list item of
   the same paper has id "p<position>".
+
+  On the page of one paper (layouts/publication/single.html) three more:
+              "mark"  <RelPermalink of that paper: its dot is drawn larger, in the accent colour>
+              "theme" <its theme: the dots of every other theme are faded>
+              "base"  <address of the publications page, so that a year links to the list there>
   Written for Hugo 0.91.2 (no math.Max, so limits are tested with `if`).
 */ -}}
 {{- $wide := ne (.mode | default "wide") "narrow" -}}
 {{- $pubs := .pubs -}}
+{{- $mark := .mark | default "" }}{{ $theme := .theme | default "" }}{{ $base := .base | default "" -}}
 {{- if $pubs -}}
 {{- $s := newScratch -}}
 {{- $y0 := (index $pubs 0).Date.Year }}{{ $y1 := now.Year -}}
@@ -18,7 +24,7 @@
   {{- $y := $p.Date.Year -}}
   {{- if lt $y $y0 }}{{ $y0 = $y }}{{ end }}{{ if gt $y $y1 }}{{ $y1 = $y }}{{ end -}}
   {{- $m := partial "dm/paper-meta" $p -}}
-  {{- $s.Add (printf "y|%d" $y) (slice (dict "i" $i "conf" $m.conf)) -}}
+  {{- $s.Add (printf "y|%d" $y) (slice (dict "i" $i "conf" $m.conf "k" $m.theme "me" (and $mark (eq $p.RelPermalink $mark)))) -}}
 {{- end -}}
 {{- $max := 1 -}}
 {{- range seq $y0 $y1 }}{{ with $s.Get (printf "y|%d" .) }}{{ if gt (len .) $max }}{{ $max = len . }}{{ end }}{{ end }}{{ end -}}
@@ -34,7 +40,7 @@
 {{- $step := cond $wide 1 10 -}}
 {{- $near := cond $wide 0 4 }}
 <svg class="dm-yrs dm-yrs--{{ cond $wide "wide" "narrow" }}" viewBox="0 0 {{ printf "%.0f" $W }} {{ printf "%.0f" $H }}" role="img" aria-labelledby="{{ $id }}">
-<title id="{{ $id }}">Papers per year, {{ $y0 }} to {{ $y1 }}: one dot per paper</title>
+<title id="{{ $id }}">Papers per year, {{ $y0 }} to {{ $y1 }}: one dot per paper{{ if $mark }}, this paper marked among those of the same theme{{ end }}</title>
 {{- range $y := seq $y0 $y1 -}}
   {{- $xl := add $x0 (mul (float (sub $y $y0)) $slot) -}}
   {{- $xc := add $xl (mul 0.5 $slot) -}}
@@ -45,14 +51,17 @@
   {{- if not $wide -}}
     {{- if eq $y $y0 }}{{ $anchor = "start" }}{{ $tx = $x0 }}{{ else if eq $y $y1 }}{{ $anchor = "end" }}{{ $tx = $x1 }}{{ end -}}
   {{- end -}}
+  {{- /* With a theme, a year that has a paper of that theme opens the list filtered to it. */ -}}
+  {{- $q := "" -}}
+  {{- if $theme }}{{ range $list }}{{ if eq .k $theme }}{{ $q = printf "?theme=%s" $theme }}{{ end }}{{ end }}{{ end -}}
   {{- if $list }}
-<a href="#y{{ $y }}" aria-label="{{ $y }}: {{ len $list }} {{ cond (eq (len $list) 1) "paper" "papers" }}"><rect class="h" x="{{ printf "%.1f" $xl }}" y="0" width="{{ printf "%.1f" $slot }}" height="{{ printf "%.0f" $H }}"/>
+<a href="{{ $base }}{{ $q }}#y{{ $y }}" aria-label="{{ $y }}: {{ len $list }} {{ cond (eq (len $list) 1) "paper" "papers" }}"><rect class="h" x="{{ printf "%.1f" $xl }}" y="0" width="{{ printf "%.1f" $slot }}" height="{{ printf "%.0f" $H }}"/>
     {{- $m := len $list -}}
     {{- range $k, $e := $list -}}
       {{- $cx := $xc -}}
       {{- if and (gt $m 1) (gt $across 1) }}{{ $cx = add $xc (mul (sub (float (mod $k $across)) 0.5) $pitch) }}{{ end -}}
       {{- $cy := sub (sub $axis $lift) (mul (float (div $k $across)) $pitch) }}
-<circle class="d{{ if $e.conf }} o{{ end }}" data-i="{{ $e.i }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ cond $e.conf $ro $r }}"/>
+<circle class="d{{ if $e.conf }} o{{ end }}{{ if $e.me }} me{{ else if and $theme (ne $e.k $theme) }} off{{ end }}" data-i="{{ $e.i }}" cx="{{ printf "%.1f" $cx }}" cy="{{ printf "%.1f" $cy }}" r="{{ cond $e.conf $ro $r }}"/>
     {{- end -}}
     {{- if $show }}
 <text class="tk" x="{{ printf "%.1f" $tx }}" y="{{ printf "%.0f" (add $axis (cond $wide 18.0 14.0)) }}" text-anchor="{{ $anchor }}">{{ $y }}</text>
